@@ -6,6 +6,7 @@ import helmet from "helmet";
 import jwt from "jsonwebtoken";
 import cors from "cors";
 import dotenv from "dotenv";
+import { testDB } from "./src/config/db/database.config";
 
 dotenv.config();
 
@@ -86,8 +87,11 @@ app.get("/health", (req: Request, res:Response) => {
 
 app.listen(PORT, (error: unknown) =>{
     if(!error)
+      {testDB();
         console.log("Server is Successfully Running and App is listening on port "+ PORT);
-    else 
+      }
+    else {
         console.log("Error occurred, server can't start", error);
     }
+  }
 );
