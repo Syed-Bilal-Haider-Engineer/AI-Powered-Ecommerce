@@ -6,7 +6,8 @@ import helmet from "helmet";
 import jwt from "jsonwebtoken";
 import cors from "cors";
 import dotenv from "dotenv";
-import { testDB } from "./src/config/db/database.config";
+import { ensureDatabaseConnection } from "./src/config/db/database.config";
+import authRoutes from './src/routes/auth.route';
 
 dotenv.config();
 
@@ -72,8 +73,6 @@ app.use(cors(corsOptions));
 
 app.use(helmet());
 
-app.use(`/${Env.BASE_PATH} `, router);
-
 app.get("/health", (req: Request, res:Response) => {
   const healthcheck = {
     status: "healthy",
@@ -85,9 +84,11 @@ app.get("/health", (req: Request, res:Response) => {
   res.status(200).json(healthcheck);
 });
 
+app.use(`${Env.BASE_PATH}/auth`, ensureDatabaseConnection, authRoutes);
+
 app.listen(PORT, (error: unknown) =>{
     if(!error)
-      {testDB();
+      {
         console.log("Server is Successfully Running and App is listening on port "+ PORT);
       }
     else {
