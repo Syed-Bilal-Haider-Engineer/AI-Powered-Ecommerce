@@ -1,22 +1,20 @@
 
 import { getUserService } from './../services/user.services';
 import { HTTPSTATUS } from './../config/db/http.config';
+import { userSignUpValidator } from './../validators/user.validator';
 
 export const signupController = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, password } = req.body;
+
+    const body = userSignUpValidator.safeParse(req.body);
     
-    // Validate input
-    if (!email || !password) {
-      return res.status(HTTPSTATUS.BAD_REQUEST).json({ message: "Email and password are required" });
-    }
     // Check if user already exists
-    const existingUser = await getUserService(email);
+    const existingUser = await getUserService(body.email);
     if (existingUser) {
-      return res.status(HTTPSTATUS.CONFLICT).json({ message: "Email already in use" });
+      return res.status(HTTPSTATUS.CONFLICT).json({ message: "Email already in use!" });
     }           
     // Create new user
-    const newUser = await createUserService(email, password);
+    const newUser = await createUserService(body.email, body.password);
     res.status(HTTPSTATUS.CREATED).json({ message: "User created successfully", user: newUser });
   }
     catch (error) {
@@ -26,12 +24,9 @@ export const signupController = async (req: Request, res: Response, next: NextFu
 
  export const loginController = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { email, password } = req.body;
-        if (!email || !password) {
-            return res.status(HTTPSTATUS.BAD_REQUEST).json({ message: "Email and password are required" });
-        }
+        const body = userLoginValidator.safeParse(req.body);
    
-        const user = await authenticateUser(email, password);
+        const user = await authenticateUser(body.email, body.password);
         if (!user) {
             return res.status(HTTPSTATUS.UNAUTHORIZED).json({ message: "Invalid email or password" });
         }
