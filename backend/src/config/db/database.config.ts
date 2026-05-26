@@ -4,7 +4,6 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export const pool = new Pool({
- // Connection pool settings
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
@@ -15,9 +14,12 @@ export const pool = new Pool({
   database: process.env.DB_NAME,
 });
 
-
-export const testDB = async () => {
-  const result = await pool.query("SELECT NOW()");
-  console.log("DB Connected:", result.rows[0]);
+export const ensureDatabaseConnection = async () => {
+  try {
+    const result = await pool.query("SELECT NOW()");
+    console.log("DB Connected:", result.rows[0]);
+  } catch (error) {
+    console.error("DB Connection Failed:", error);
+    process.exit(1); // stop app if DB is critical
+  }
 };
-
