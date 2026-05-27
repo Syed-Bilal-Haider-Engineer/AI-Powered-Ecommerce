@@ -1,5 +1,9 @@
 import { Pool } from "pg";
 import dotenv from "dotenv";
+import { Request } from 'express';
+import { Response } from 'express';
+import { NextFunction } from 'express';
+import { HTTPSTATUS } from './../config/http.config';
 
 dotenv.config();
 
@@ -14,12 +18,20 @@ export const pool = new Pool({
   database: process.env.DB_NAME,
 });
 
-export const ensureDatabaseConnection = async () => {
+export const ensureDatabaseConnection = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const result = await pool.query("SELECT NOW()");
-    console.log("DB Connected:", result.rows[0]);
+    console.log("DB Connected successfully at:", result.rows[0].now);
+    next(); 
   } catch (error) {
     console.error("DB Connection Failed:", error);
-    process.exit(1); // stop app if DB is critical
+    res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({ 
+      success: false, 
+      message: "Database connection could not be established." 
+    });
   }
 };

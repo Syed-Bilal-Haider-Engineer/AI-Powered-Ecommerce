@@ -13,24 +13,21 @@ import productRoutes from './src/routes/product.route';
 import orderRoutes from './src/routes/order.route';
 import rateLimter from './src/middlewares/ratelimiter.middleware';
 
-dotenv.config();
+dotenv.config({ path: ".env" });
 
 const app = express();
-const Env = {
-  FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN,
-  BASE_PATH: process.env.BASE_PATH || "API",
-};
+const BASE_URL = process.env.BASE_URL || "/api";
 
 const PORT = 8000;
 const router = express.Router();
 const allowedOrigins = new Set(
   [
     "http://localhost:5173",
-    Env.FRONTEND_ORIGIN,
+    process.env.FRONTEND_ORIGIN,
   ].filter(Boolean),
 );
 
-app.use(cookieParser());
+// app.use(cookieParser());
 
 const corsOptions = {
   origin: (
@@ -77,8 +74,6 @@ app.use(cors(corsOptions));
 
 app.use(helmet());
 
-app.use(rateLimter)
-
 app.get("/health", (req: Request, res:Response) => {
   const healthcheck = {
     status: "healthy",
@@ -90,9 +85,13 @@ app.get("/health", (req: Request, res:Response) => {
   res.status(200).json(healthcheck);
 });
 
-app.use(`${Env.BASE_PATH}/auth`, ensureDatabaseConnection, authRoutes);
-app.use(`${Env.BASE_PATH}/products`, ensureDatabaseConnection,authMiddleware, productRoutes);
-app.use(`${Env.BASE_PATH}/orders`, ensureDatabaseConnection, authMiddleware, orderRoutes);
+app.use(
+  `${BASE_URL}/auth`,
+  ensureDatabaseConnection,
+  authRoutes
+);
+app.use(`${BASE_URL}/products`, ensureDatabaseConnection,authMiddleware, productRoutes);
+app.use(`${BASE_URL}/orders`, ensureDatabaseConnection, authMiddleware, orderRoutes);
 
 app.listen(PORT, (error: unknown) =>{
     if(!error)

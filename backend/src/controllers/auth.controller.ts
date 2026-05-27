@@ -1,39 +1,64 @@
-
-
+import { Request, Response, NextFunction } from 'express';
 import { HTTPSTATUS } from '../config/http.config';
-import { userSignUpValidator } from './../validators/user.validator';
+import {
+  userSignUpValidator,
+  userLoginValidator,
+} from './../validators/user.validator';
+import { createUserService, authenticateUser } from '../services/user.services';
+import { findUserByEmailQuery } from '../models/user.model';
+import { signJwtToken } from '../utils/jwt';
+import { asyncHandler } from './../middlewares/asyncControllerType.middleware';
 
-export const signupController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-
+export const signupController = asyncHandler(
+  async (req: Request, res: Response, next: NextFunction) => {
     const body = userSignUpValidator.safeParse(req.body);
-    const existingUser = await findUserByEmailQuery(body.email);
-    if (existingUser) {
-      return res.status(HTTPSTATUS.CONFLICT).json({ message: "Email already in use!" });
-    }           
-    
-    const newUser = await createUserService(body.name, body.email, body.password);
-    res.status(HTTPSTATUS.CREATED).json({ message: "User created successfully", user: newUser });
-  }
-    catch (error) {
-    next(error);
-  }
-}
-
- export const loginController = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const body = userLoginValidator.safeParse(req.body);
-   
-        const user = await authenticateUser(body.email, body.password);
-        if (!user) {
-            return res.status(HTTPSTATUS.UNAUTHORIZED).json({ message: "Invalid email or password" });
-        }
-  
-        const {token} = signJwtToken({ userId: user.id }, { expiresIn: process.env.JWT_EXPIRES_IN });
-        res.status(HTTPSTATUS.OK).json({ message: "Login successful", token });
-    } catch (error) {
-        next(error);
+    if (!body.success) {
+      return res
+        .status(HTTPSTATUS.BAD_REQUEST)
+        .json({ errors: body.error.issues.map((issue) => issue.message) });
     }
-}
 
+    const existingUser = await findUserByEmailQuery(body.data.email);
+    if (existingUser) {
+      return res
+        .status(HTTPSTATUS.CONFLICT)
+        .json({ message: 'Email already in use!' });
+    }
 
+    const newUser = await createUserService(
+      body.data.name,
+      body.data.email,
+      body.data.password,
+    );
+    res
+      .status(HTTPSTATUS.CREATED)
+      .json({ message: 'User created successfully', user: newUser });
+  },
+);
+
+export const loginController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const body = userLoginValidator.safeParse(req.body);
+
+  if (!body.success) {
+    return res
+      .status(HTTPSTATUS.BAD_REQUEST)
+      .json({ errors: body.error.errors });
+  }
+
+  const user = await authenticateUser(body.data.email, body.data.password);
+  if (!user) {
+    return res
+      .status(HTTPSTATUS.UNAUTHORIZED)
+      .json({ message: 'Invalid email or password' });
+  }
+
+  const { token } = signJwtToken(
+    { userId: user.id },
+    { expiresIn: process.env.JWT_EXPIRES_IN },
+  );
+  res.status(HTTPSTATUS.OK).json({ message: 'Login successful', token });
+};

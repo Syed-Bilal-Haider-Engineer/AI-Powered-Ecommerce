@@ -1,13 +1,14 @@
 import { z } from "zod";
+import { OrderValidator } from './order.validator';
 
 export const OrderValidator = z.object({
   user_id: z
-    .number()
+    .number("User ID is required")
     .int()
     .positive(),
 
   total_amount: z
-    .number()
+    .number("Total amount is required")
     .positive(),
 
   status: z
@@ -15,4 +16,4 @@ export const OrderValidator = z.object({
     .optional(),
 });
 
-export type CreateOrderInput = z.infer<typeof OrderValidator>;
+export type OrderValidator = z.infer<typeof OrderValidator>;

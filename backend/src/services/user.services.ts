@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { hashPassword } from './../utils/secure-password';
+import { hashPassword,comparePassword } from './../utils/secure-password';
 import {
   createUserQuery,
   findUserByEmailQuery,
@@ -17,7 +17,7 @@ export const createUserService = async (
     throw new Error("User already exists");
   }
 
-  const hashedPassword = hashPassword(password);
+  const hashedPassword = await hashPassword(password);
 
   return createUserQuery(
     name,
@@ -32,13 +32,11 @@ export const authenticateUser = async (
 ) => {
 
   const user = await findUserByEmailQuery(email);
-
   if (!user) {
     return null;
   }
 
   const isPasswordValid = await comparePassword(password, user.password);
-
   if (!isPasswordValid) {
     return null;
   }
