@@ -60,5 +60,22 @@ export const loginController = async (
     { userId: user.id },
     { expiresIn: process.env.JWT_EXPIRES_IN },
   );
-  res.status(HTTPSTATUS.OK).json({ message: 'Login successful', token });
+
+   res.cookie('token', token, {
+    httpOnly: true,                 
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',                
+    maxAge: 24 * 60 * 60 * 1000,   
+  });
+
+  res.status(HTTPSTATUS.OK).json({ message: 'Login successful' });
+};
+
+export const logoutController = (req: Request, res: Response) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  });
+  res.status(HTTPSTATUS.OK).json({ message: 'Logout successful' });
 };
