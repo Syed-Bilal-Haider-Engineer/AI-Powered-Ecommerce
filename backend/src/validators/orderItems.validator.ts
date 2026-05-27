@@ -21,4 +21,4 @@ export const orderItemValidator = z.object({
     .positive(),
 });
 
-export type OrderItemInput = z.infer<typeof orderItemValidator>;
+export type OrderItemValidator = z.infer<typeof orderItemValidator>;
