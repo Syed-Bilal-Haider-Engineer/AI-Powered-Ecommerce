@@ -1,20 +1,18 @@
 
-import { getUserService } from './../services/user.services';
-import { HTTPSTATUS } from './../config/db/http.config';
+
+import { HTTPSTATUS } from '../config/http.config';
 import { userSignUpValidator } from './../validators/user.validator';
 
 export const signupController = async (req: Request, res: Response, next: NextFunction) => {
   try {
 
     const body = userSignUpValidator.safeParse(req.body);
-    
-    // Check if user already exists
-    const existingUser = await getUserService(body.email);
+    const existingUser = await findUserByEmailQuery(body.email);
     if (existingUser) {
       return res.status(HTTPSTATUS.CONFLICT).json({ message: "Email already in use!" });
     }           
-    // Create new user
-    const newUser = await createUserService(body.email, body.password);
+    
+    const newUser = await createUserService(body.name, body.email, body.password);
     res.status(HTTPSTATUS.CREATED).json({ message: "User created successfully", user: newUser });
   }
     catch (error) {
