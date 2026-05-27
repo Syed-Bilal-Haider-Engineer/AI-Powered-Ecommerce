@@ -6,8 +6,12 @@ import helmet from "helmet";
 import jwt from "jsonwebtoken";
 import cors from "cors";
 import dotenv from "dotenv";
-import { ensureDatabaseConnection } from "./src/config/db/database.config";
+import { ensureDatabaseConnection } from "./src/db/database";
 import authRoutes from './src/routes/auth.route';
+import authMiddleware from './src/middlewares/auth.middleware';
+import productRoutes from './src/routes/product.route';
+import orderRoutes from './src/routes/order.route';
+import rateLimter from './src/middlewares/ratelimiter.middleware';
 
 dotenv.config();
 
@@ -73,6 +77,8 @@ app.use(cors(corsOptions));
 
 app.use(helmet());
 
+app.use(rateLimter)
+
 app.get("/health", (req: Request, res:Response) => {
   const healthcheck = {
     status: "healthy",
@@ -85,6 +91,8 @@ app.get("/health", (req: Request, res:Response) => {
 });
 
 app.use(`${Env.BASE_PATH}/auth`, ensureDatabaseConnection, authRoutes);
+app.use(`${Env.BASE_PATH}/products`, ensureDatabaseConnection,authMiddleware, productRoutes);
+app.use(`${Env.BASE_PATH}/orders`, ensureDatabaseConnection, authMiddleware, orderRoutes);
 
 app.listen(PORT, (error: unknown) =>{
     if(!error)

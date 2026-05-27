@@ -11,6 +11,7 @@
     "dev": "tsx watch --env-file .env index.ts",
     "build": "tsc",
     "start": "node --env-file .env dist/index.js",
+    "db:migrate": "tsx src/scripts/db_script.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
@@ -19,7 +20,9 @@
   "license": "ISC",
   "packageManager": "pnpm@10.19.0",
   "dependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
