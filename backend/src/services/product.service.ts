@@ -1,23 +1,28 @@
+import { productSearchModel } from './../models/product-search.model';
 import {
   createProductQuery,
   getAllProductsQuery,
   getProductByIdQuery,
   updateProductQuery,
   deleteProductQuery,
-} from "../models/product.model";
+} from '../models/product.model';
 
 export const createProductService = async (
   name: string,
   description: string,
   price: number,
-  stock: number
+  stock: number,
+  image_url: string,
+  image_public_id: string,
 ) => {
 
   return createProductQuery(
     name,
     description,
     price,
-    stock
+    stock,
+    image_url,
+    image_public_id,
   );
 };
 
@@ -26,7 +31,7 @@ export const getAllProductsService = async () => {
 };
 
 export const getProductByIdService = async (
-  id: number
+  id: number,
 ) => {
 
   return getProductByIdQuery(id);
@@ -37,7 +42,7 @@ export const updateProductService = async (
   name: string,
   description: string,
   price: number,
-  stock: number
+  stock: number,
 ) => {
 
   return updateProductQuery(
@@ -45,13 +50,19 @@ export const updateProductService = async (
     name,
     description,
     price,
-    stock
+    stock,
   );
 };
 
 export const deleteProductService = async (
-  id: number
+  id: number,
 ) => {
 
   return deleteProductQuery(id);
+};
+
+export const searchProductsService = async (query: string) => {
+
+  return productSearchModel(query);
+
 };
