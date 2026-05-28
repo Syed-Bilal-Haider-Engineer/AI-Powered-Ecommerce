@@ -1,9 +1,10 @@
-import { Pool } from "pg";
-import dotenv from "dotenv";
+import { Pool } from 'pg';
+import dotenv from 'dotenv';
 import { Request } from 'express';
 import { Response } from 'express';
 import { NextFunction } from 'express';
 import { HTTPSTATUS } from './../config/http.config';
+import { connectRedis } from '../config/redis.config';
 
 dotenv.config();
 
@@ -24,14 +25,17 @@ export const ensureDatabaseConnection = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await pool.query("SELECT NOW()");
-    console.log("DB Connected successfully at:", result.rows[0].now);
+    const result = await pool.query('SELECT NOW()');
+    console.log('DB Connected successfully at:', result.rows[0].now);
+    connectRedis();
     next(); 
   } catch (error) {
-    console.error("DB Connection Failed:", error);
+    console.error('DB Connection Failed:', error);
     res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({ 
       success: false, 
-      message: "Database connection could not be established." 
+      message: 'Database connection could not be established.', 
     });
   }
 };
+
+export default pool;
