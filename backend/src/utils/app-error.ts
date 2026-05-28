@@ -1,5 +1,5 @@
-import { HTTPSTATUS, HttpStatusCodeType } from "../config/http.config";
-import { ErrorCodeEnum, ErrorCodeEnumType } from "../enums/error-code.enum";
+import { HTTPSTATUS, HttpStatusCodeType } from '../config/http.config';
+import { ErrorCodeEnum, ErrorCodeEnumType } from '../enums/error-code.enum';
 
 export class AppError extends Error {
   public statusCode: HttpStatusCodeType;
@@ -8,7 +8,7 @@ export class AppError extends Error {
   constructor(
     message: string,
     statusCode = HTTPSTATUS.INTERNAL_SERVER_ERROR,
-    errorCode?: ErrorCodeEnumType
+    errorCode?: ErrorCodeEnumType,
   ) {
     super(message);
     this.statusCode = statusCode;
@@ -19,63 +19,63 @@ export class AppError extends Error {
 
 export class HttpException extends AppError {
   constructor(
-    message = "Http Exception Error",
+    message = 'Http Exception Error',
     statusCode: HttpStatusCodeType,
-    errorCode?: ErrorCodeEnumType
+    errorCode?: ErrorCodeEnumType,
   ) {
     super(message, statusCode, errorCode);
   }
 }
 
 export class NotFoundException extends AppError {
-  constructor(message = "Resource not found", errorCode?: ErrorCodeEnumType) {
+  constructor(message = 'Resource not found', errorCode?: ErrorCodeEnumType) {
     super(
       message,
       HTTPSTATUS.NOT_FOUND,
-      errorCode || ErrorCodeEnum.RESOURCE_NOT_FOUND
+      errorCode || ErrorCodeEnum.RESOURCE_NOT_FOUND,
     );
   }
 }
 
 export class ConflictException extends AppError {
-  constructor(message = "Conflict", errorCode?: ErrorCodeEnumType) {
+  constructor(message = 'Conflict', errorCode?: ErrorCodeEnumType) {
     super(
       message,
       HTTPSTATUS.CONFLICT,
-      errorCode || ErrorCodeEnum.AUTH_EMAIL_ALREADY_EXISTS
+      errorCode || ErrorCodeEnum.AUTH_EMAIL_ALREADY_EXISTS,
     );
   }
 }
 
 export class BadRequestException extends AppError {
-  constructor(message = "Bad Request", errorCode?: ErrorCodeEnumType) {
+  constructor(message = 'Bad Request', errorCode?: ErrorCodeEnumType) {
     super(
       message,
       HTTPSTATUS.BAD_REQUEST,
-      errorCode || ErrorCodeEnum.VALIDATION_ERROR
+      errorCode || ErrorCodeEnum.VALIDATION_ERROR,
     );
   }
 }
 
 export class UnauthorizedException extends AppError {
-  constructor(message = "Unauthorized Access", errorCode?: ErrorCodeEnumType) {
+  constructor(message = 'Unauthorized Access', errorCode?: ErrorCodeEnumType) {
     super(
       message,
       HTTPSTATUS.UNAUTHORIZED,
-      errorCode || ErrorCodeEnum.ACCESS_UNAUTHORIZED
+      errorCode || ErrorCodeEnum.ACCESS_UNAUTHORIZED,
     );
   }
 }
 
 export class InternalServerException extends AppError {
   constructor(
-    message = "Internal Server Error",
-    errorCode?: ErrorCodeEnumType
+    message = 'Internal Server Error',
+    errorCode?: ErrorCodeEnumType,
   ) {
     super(
       message,
       HTTPSTATUS.INTERNAL_SERVER_ERROR,
-      errorCode || ErrorCodeEnum.INTERNAL_SERVER_ERROR
+      errorCode || ErrorCodeEnum.INTERNAL_SERVER_ERROR,
     );
   }
 }

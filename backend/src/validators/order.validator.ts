@@ -1,14 +1,14 @@
-import { z } from "zod";
+import { z } from 'zod';
 import { OrderValidator } from './order.validator';
 
 export const OrderValidator = z.object({
   user_id: z
-    .number("User ID is required")
+    .number('User ID is required')
     .int()
     .positive(),
 
   total_amount: z
-    .number("Total amount is required")
+    .number('Total amount is required')
     .positive(),
 
   status: z

@@ -1,13 +1,13 @@
-import { Request, Response, NextFunction } from "express";
-import { HTTPSTATUS } from "../config/http.config";
-import { ErrorCodeEnum } from "../enums/error-code.enum";
+import { Request, Response, NextFunction } from 'express';
+import { HTTPSTATUS } from '../config/http.config';
+import { ErrorCodeEnum } from '../enums/error-code.enum';
 import { AppError } from './../utils/app-error';
 
 export const errorHandler = (
   error: any,
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   
   if (error instanceof AppError) {
@@ -18,7 +18,7 @@ export const errorHandler = (
   }
 
   return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
-    message: "Internal Server Error",
+    message: 'Internal Server Error',
     errorCode: ErrorCodeEnum.INTERNAL_SERVER_ERROR,
   });
 };
