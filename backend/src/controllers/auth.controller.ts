@@ -29,6 +29,7 @@ export const signupController = asyncHandler(
       body.data.name,
       body.data.email,
       body.data.password,
+      body.data.role,
     );
     res
       .status(HTTPSTATUS.CREATED)
@@ -56,19 +57,26 @@ export const loginController = async (
       .json({ message: 'Invalid email or password' });
   }
 
-  const { token } = signJwtToken(
-    { userId: user.id },
-    { expiresIn: process.env.JWT_EXPIRES_IN },
-  );
+ const { token } = signJwtToken(
+  {
+    userId: user.id,
+    role: user.role,
+  },
+  {
+    expiresIn: process.env.JWT_EXPIRES_IN,
+  },
+);
 
-   res.cookie('token', token, {
+  res.cookie('token', token, {
     httpOnly: true,                 
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',                
     maxAge: 24 * 60 * 60 * 1000,   
   });
 
-  res.status(HTTPSTATUS.OK).json({ message: 'Login successful' });
+  res.status(HTTPSTATUS.OK).json({
+     message: 'Login successful',
+     user: { id: user.id, name: user.name, email: user.email } });
 };
 
 export const logoutController = (req: Request, res: Response) => {

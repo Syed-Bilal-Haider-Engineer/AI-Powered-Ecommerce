@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from 'express';
 
 type AsyncControllerType = (
   req: Request,
@@ -8,10 +8,10 @@ type AsyncControllerType = (
 
 export const asyncHandler =
   (controller: AsyncControllerType): AsyncControllerType =>
-  async (req, res, next) => {
-    try {
-      await controller(req, res, next);
-    } catch (error) {
-      next(error);
-    }
-  };
+    async (req, res, next) => {
+      try {
+        await controller(req, res, next);
+      } catch (error) {
+        next(error);
+      }
+    };
