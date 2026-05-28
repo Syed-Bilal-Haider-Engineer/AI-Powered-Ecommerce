@@ -1,32 +1,32 @@
-import { pool } from "../db/database";
+import { pool } from '../db/database';
+import { createPaymentIntent } from './../services/payment.service';
 
 export const createOrderQuery = async (
   user_id: number,
   total_amount: number,
-  status: string = "pending"
+  status: string = 'pending',
 ) => {
 
-  const result = await pool.query(
-    `
-      INSERT INTO orders (
-        user_id,
-        total_amount,
-        status
-      )
-      VALUES ($1, $2, $3)
-      RETURNING *
-    `,
-    [user_id, total_amount, status]
+  const payment = await createPaymentIntent(total);
+
+  const order = await pool.query(
+    `INSERT INTO orders (user_id, total, status, payment_intent_id)
+     VALUES ($1, $2, $3, $4)
+     RETURNING *`,
+    [userId, total, 'pending', payment.id],
   );
 
-  return result.rows[0];
+  res.json({
+    order: order.rows[0],
+    clientSecret: payment.client_secret,
+  });
 };
 
 export const createOrderItemQuery = async (
   order_id: number,
   product_id: number,
   quantity: number,
-  price: number
+  price: number,
 ) => {
 
   const result = await pool.query(
@@ -45,7 +45,7 @@ export const createOrderItemQuery = async (
       product_id,
       quantity,
       price,
-    ]
+    ],
   );
 
   return result.rows[0];
@@ -63,7 +63,7 @@ export const getOrdersQuery = async () => {
 };
 
 export const getOrderByIdQuery = async (
-  id: number
+  id: number,
 ) => {
 
   const result = await pool.query(
@@ -72,7 +72,7 @@ export const getOrderByIdQuery = async (
       FROM orders
       WHERE id = $1
     `,
-    [id]
+    [id],
   );
 
   return result.rows[0];
@@ -94,7 +94,7 @@ export const getOrderItemsByOrderIdQuery =
         ON oi.product_id = p.id
         WHERE oi.order_id = $1
       `,
-      [order_id]
+      [order_id],
     );
 
     return result.rows;

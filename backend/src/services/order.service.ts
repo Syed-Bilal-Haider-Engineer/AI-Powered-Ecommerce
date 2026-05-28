@@ -4,19 +4,19 @@ import {
   getOrdersQuery,
   getOrderByIdQuery,
   getOrderItemsByOrderIdQuery,
-} from "../models/order.model";
+} from '../models/order.model';
 
 export const createOrderService = async (
   user_id: number,
   total_amount: number,
   items: any[],
-  status: string = "pending"
+  status: string = 'pending',
 ) => {
 
   const order = await createOrderQuery(
     user_id,
     total_amount,
-    status
+    status,
   );
 
   for (const item of items) {
@@ -25,7 +25,7 @@ export const createOrderService = async (
       order.id,
       item.product_id,
       item.quantity,
-      item.price
+      item.price,
     );
   }
 
@@ -37,7 +37,7 @@ export const getOrdersService = async () => {
 };
 
 export const getOrderByIdService = async (
-  id: number
+  id: number,
 ) => {
 
   const order = await getOrderByIdQuery(id);
