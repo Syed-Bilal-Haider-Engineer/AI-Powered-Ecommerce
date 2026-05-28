@@ -11,18 +11,25 @@ export default [
 
   {
     files: ["**/*.ts"],
-    rules: {
-        semi: ["error", "always"],
-        quotes: ["error", "single"],
-        indent: ["error", 2],
-        "comma-dangle": ["error", "always-multiline"],
 
-        "no-unused-vars": "warn",
-        "@typescript-eslint/no-unused-vars": "warn",
-        "no-duplicate-imports": "error",
-        "no-multi-assign": "error",
-        "import/no-duplicates": "error",
-        "no-console": "off",
+    rules: {
+      semi: ["error", "always"],
+
+      quotes: ["error", "single"],
+
+      indent: ["error", 2],
+
+      "comma-dangle": ["error", "always-multiline"],
+
+      "no-unused-vars": "off",
+
+      "@typescript-eslint/no-unused-vars": "warn",
+
+      "no-duplicate-imports": "error",
+
+      "no-multi-assign": "error",
+
+      "no-console": "off",
     },
   },
 ];
