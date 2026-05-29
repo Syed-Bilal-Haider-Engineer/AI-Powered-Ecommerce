@@ -1,7 +1,9 @@
 "use client";
 import Signup from "@/src/features/auth/signup/Signup";
 function page() {
-  return <Signup />;
+  return <div className="h-screen">
+    <Signup />;
+  </div>
 }
 
 export default page;
