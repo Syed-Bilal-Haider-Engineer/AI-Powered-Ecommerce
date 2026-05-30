@@ -1,12 +1,9 @@
 import {Router} from 'express';
 import { asyncHandler } from '../middlewares/asyncControllerType.middleware';
-import { fetchAllUsersService } from '../services/user.services';
+import {fetchAllUsersController,currentUserController} from '../controllers/user.controller';
 
 const userRoutes = Router();
 
-userRoutes.get('/fetchAllusers', asyncHandler(async (req, res) => {
-  const users = await fetchAllUsersService();
-  res.json(users);
-}));
-
+userRoutes.get('/fetchAllusers', asyncHandler(fetchAllUsersController));
+userRoutes.get('/current-user', asyncHandler(currentUserController));
 export default userRoutes;

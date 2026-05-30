@@ -4,6 +4,7 @@ import { hashPassword,comparePassword } from './../utils/secure-password';
 import {
   createUserQuery,
   findUserByEmailQuery,
+  fetchCurrentUserById
 } from '../models/user.model.ts';
 
 export const createUserService = async (
@@ -58,3 +59,7 @@ export const fetchAllUsersService = async () => {
 
   return await fetechAllUsersQuery();
 };
+
+export const fetchCurrentUserService = async(id) => {
+  return await fetchCurrentUserById(id)
+}

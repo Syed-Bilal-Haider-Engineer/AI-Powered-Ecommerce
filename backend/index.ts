@@ -25,7 +25,8 @@ const router = express.Router();
 const allowedOrigins = new Set(
   [
     'http://localhost:5173',
-    'http://localhost:3001/',
+    'http://localhost:3001/'
+    'http://localhost:3000/',
     process.env.FRONTEND_ORIGIN,
   ].filter(Boolean),
 );
@@ -89,7 +90,7 @@ app.get('/health', (req: Request, res:Response) => {
 });
 
 app.use(`${BASE_URL}/auth`,ensureDatabaseConnection,authRoutes);
-app.use(`${BASE_URL}/products`, ensureDatabaseConnection,authMiddleware, productRoutes);
+app.use(`${BASE_URL}/products`, ensureDatabaseConnection, productRoutes);
 app.use(`${BASE_URL}/orders`, ensureDatabaseConnection, authMiddleware, orderRoutes);
 app.use(`${BASE_URL}/webhook`, ensureDatabaseConnection, stripeRouter);
 app.use(`${BASE_URL}/user`, ensureDatabaseConnection, authMiddleware, userRoutes);

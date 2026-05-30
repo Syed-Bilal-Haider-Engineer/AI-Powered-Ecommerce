@@ -38,9 +38,6 @@ export const findUserByEmailQuery = async (
 
 
 export const fetechAllUsersQuery = async () => {
-
-  //implement cache here if needed
-
   const userRecord = cacheService.get('all_users');
 
   if(userRecord){
@@ -53,3 +50,12 @@ export const fetechAllUsersQuery = async () => {
   await cacheService.set('all_users', user, 300);
   return result.rows;
 };
+
+export const fetchCurrentUserById = async (id) =>{
+    const result = await pool.query(
+    'SELECT id, name, email FROM users WHERE id = $1',
+    [id],
+  );
+
+  return result.rows[0];
+}
