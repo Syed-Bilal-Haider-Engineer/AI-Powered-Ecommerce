@@ -1,11 +1,14 @@
 "use client"
 import HeroSection from "@/src/features/home/HeroSection";
 import Categories from "@/src/features/home/Categories";
-import ProductCard from "@/src/shared/ui/Card";
 import OurValues from "@/src/shared/ui/OurValues";
 import Link from "next/link";
 
+import Card from './../src/shared/ui/Card';
+import { useProducts } from "@/src/features/products/queries/product.queries";
+
 export default function HomePage() {
+    const { data: products, isLoading } = useProducts();
   return (
     <main className="bg-[#fcfaf7] text-neutral-900">
 
@@ -39,9 +42,18 @@ export default function HomePage() {
 
           {/* Grid */}
           <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((item) => (
-              <ProductCard key={item} />
-            ))}
+           {products?.map((product) => (
+            <Link key={product.id} href={`/products/${product.id}`}>
+              <Card
+              id={product.id}
+                name={product.name}
+                description={product.description}
+                price={product.price}
+                stock={product.stock}
+                image_url={product.image_url}
+              />
+            </Link>
+          ))}
           </div>
 
         </div>

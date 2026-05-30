@@ -44,27 +44,6 @@ function HeroSection() {
             >
               Shop Collection
             </Link>
-
-            <Link
-              href="/about"
-              className="
-                rounded-xl
-                border
-                border-neutral-300
-                bg-white/80
-                px-8
-                py-4
-                text-sm
-                font-semibold
-                text-neutral-900
-                transition-all
-                duration-300
-                hover:bg-white
-                hover:shadow-md
-              "
-            >
-              Our Story
-            </Link>
           </div>
         </div>
 
