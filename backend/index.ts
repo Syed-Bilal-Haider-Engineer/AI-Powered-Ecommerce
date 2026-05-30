@@ -12,7 +12,7 @@ import authMiddleware from './src/middlewares/auth.middleware';
 import productRoutes from './src/routes/product.route';
 import orderRoutes from './src/routes/order.route';
 import rateLimter from './src/middlewares/ratelimiter.middleware';
-import stripeRouter from './src/routes/webhook.route';
+import webhookRoute from './src/routes/webhook.route';
 import userRoutes from './src/routes/user.route';
 
 dotenv.config({ path: '.env' });
@@ -92,7 +92,7 @@ app.get('/health', (req: Request, res:Response) => {
 app.use(`${BASE_URL}/auth`,ensureDatabaseConnection,authRoutes);
 app.use(`${BASE_URL}/products`, ensureDatabaseConnection, productRoutes);
 app.use(`${BASE_URL}/order`, ensureDatabaseConnection, authMiddleware, orderRoutes);
-app.use(`${BASE_URL}/webhook`, ensureDatabaseConnection, stripeRouter);
+app.use(`${BASE_URL}/webhook`, ensureDatabaseConnection, webhookRoute);
 app.use(`${BASE_URL}/user`, ensureDatabaseConnection, authMiddleware, userRoutes);
 
 app.listen(PORT, (error: unknown) =>{
