@@ -1,25 +1,21 @@
 import { pool } from '../db/database';
-import { createPaymentIntent } from './../services/payment.service';
 
 export const createOrderQuery = async (
   user_id: number,
   total_amount: number,
   status: string = 'pending',
+  payment_intent_id: string
 ) => {
 
-  const payment = await createPaymentIntent(total);
+ const order = await pool.query(
+  `INSERT INTO orders (user_id, total_amount, status, payment_intent_id)
+   VALUES ($1, $2, $3, $4)
+   RETURNING *`,
+  [user_id, total_amount, status, payment_intent_id]
+);
 
-  const order = await pool.query(
-    `INSERT INTO orders (user_id, total, status, payment_intent_id)
-     VALUES ($1, $2, $3, $4)
-     RETURNING *`,
-    [userId, total, 'pending', payment.id],
-  );
-
-  res.json({
-    order: order.rows[0],
-    clientSecret: payment.client_secret,
-  });
+  
+   return  order.rows[0]
 };
 
 export const createOrderItemQuery = async (
