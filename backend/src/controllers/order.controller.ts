@@ -13,23 +13,19 @@ export const createOrderController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    const body = OrderValidator.parse(req.body);
+  const body = OrderValidator.parse(req.body);
 
-    const order = await createOrderService(
-      body.user_id,
-      body.total_amount,
-      body.items,
-      body.status,
-    );
+  const order = await createOrderService(
+    body.user_id,
+    body.total_amount,
+    body.items,
+    body.status,
+  );
 
-    return res.status(HTTPSTATUS.CREATED).json({
-      message: 'Order created successfully',
-      order,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.status(HTTPSTATUS.CREATED).json({
+    message: 'Order created successfully',
+    order,
+  });
 };
 
 export const getOrdersController = async (
@@ -37,15 +33,11 @@ export const getOrdersController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    const orders = await getOrdersService();
+  const orders = await getOrdersService();
 
-    return res.status(HTTPSTATUS.OK).json({
-      orders,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.status(HTTPSTATUS.OK).json({
+    orders,
+  });
 };
 
 export const getOrderByIdController = async (
@@ -53,19 +45,15 @@ export const getOrderByIdController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    const order = await getOrderByIdService(Number(req.params.id));
+  const order = await getOrderByIdService(Number(req.params.id));
 
-    if (!order) {
-      return res.status(HTTPSTATUS.NOT_FOUND).json({
-        message: 'Order not found',
-      });
-    }
-
-    return res.status(HTTPSTATUS.OK).json({
-      order,
+  if (!order) {
+    return res.status(HTTPSTATUS.NOT_FOUND).json({
+      message: 'Order not found',
     });
-  } catch (error) {
-    next(error);
   }
+
+  return res.status(HTTPSTATUS.OK).json({
+    order,
+  });
 };

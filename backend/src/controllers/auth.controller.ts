@@ -7,10 +7,8 @@ import {
 import { createUserService, authenticateUser } from '../services/user.services';
 import { findUserByEmailQuery } from '../models/user.model';
 import { signJwtToken } from '../utils/jwt';
-import { asyncHandler } from './../middlewares/asyncControllerType.middleware';
 
-export const signupController = asyncHandler(
-  async (req: Request, res: Response, next: NextFunction) => {
+export const signupController =  async (req: Request, res: Response, next: NextFunction) => {
     const body = userSignUpValidator.safeParse(req.body);
     if (!body.success) {
       return res
@@ -34,8 +32,7 @@ export const signupController = asyncHandler(
     res
       .status(HTTPSTATUS.CREATED)
       .json({ message: 'User created successfully', user: newUser });
-  },
-);
+  }
 
 export const loginController = async (
   req: Request,

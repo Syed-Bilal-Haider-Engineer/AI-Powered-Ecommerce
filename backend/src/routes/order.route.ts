@@ -1,5 +1,6 @@
 import { Router } from 'express';
-
+import { asyncHandler } from './../middlewares/asyncControllerType.middleware';
+import { checkoutController } from './../controllers/checkout.controller';
 import {
   createOrderController,
   getOrdersController,
@@ -8,10 +9,8 @@ import {
 
 const orderRoutes = Router();
 
-orderRoutes.post('/createOrder', createOrderController);
-
-orderRoutes.get('/getAllOrder', getOrdersController);
-
-orderRoutes.get('/getOrderById', getOrderByIdController);
+orderRoutes.post('/createOrder', asyncHandler(checkoutController));
+orderRoutes.get('/getAllOrder', asyncHandler(getOrdersController));
+orderRoutes.get('/getOrderById', asyncHandler(getOrderByIdController));
 
 export default orderRoutes;
