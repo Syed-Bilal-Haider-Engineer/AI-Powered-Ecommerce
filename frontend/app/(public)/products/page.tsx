@@ -1,6 +1,7 @@
+"use client"
 import Product from "@/src/features/products/Product";
-function page() {
+function Page() {
   return <Product />;
 }
 
-export default page;
+export default Page;

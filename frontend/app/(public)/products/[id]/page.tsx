@@ -1,9 +1,9 @@
-import ProductDetailPage from '@/src/features/products/Product-details';
+"use client";
+import { useParams } from 'next/navigation'
+import ProductDetailPage from "@/src/features/products/Product-details";
 
-function page() {
-  return (
-    <ProductDetailPage/>
-  )
+export default function Page() {
+  const params = useParams();
+  console.log("params==>", params)
+  return <ProductDetailPage productId={params?.id} />;
 }
-
-export default page
