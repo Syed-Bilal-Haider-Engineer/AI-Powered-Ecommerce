@@ -3,96 +3,132 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import Input from "@/src/shared/ui/Input";
+import Button from "@/src/shared/ui/Button";
+import { useSignup } from "../queries/auth.queries";
+
+
 function Signup() {
-  const [form, setForm] = useState({
+  const signupMutation = useSignup();
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
-    pass: "",
-    confirm: "",
+    password: "",
+    confirmPassword: "",
   });
 
   const [error, setError] = useState("");
 
-  const set =
-    (key: "name" | "email" | "pass" | "confirm") =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setError("");
-      setForm((prev) => ({ ...prev, [key]: e.target.value }));
-    };
+  const handleChange = (field: string, value: string) => {
+    setError("");
+
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  setError("");
+
+  try {
+    await signupMutation.mutateAsync({
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+    });
+
+    console.log("Signup success");
+  } catch (error: any) {
+    console.log("error =>",error)
+    setError(
+      error?.response?.data?.message ||
+        "Something went wrong"
+    );
+  }
+};
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-[#faf9f7] p-6">
-
-      <div className="w-full max-w-md bg-white rounded-2xl border border-neutral-200 p-10 shadow-lg shadow-black/5 space-y-6">
-
-        <div className="text-center space-y-2">
-          <h1 className="text-2xl font-semibold text-gray-900 font-serif">
+    <div className="flex min-h-screen items-center justify-center bg-[#faf9f7] p-6">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-10 shadow-[0_8px_40px_rgba(0,0,0,0.06)]"
+      >
+        <div className="mb-8 text-center">
+          <h1 className="mb-2 font-serif text-3xl font-bold text-gray-900">
             Create account
           </h1>
+
           <p className="text-sm text-neutral-500">
             Join WebShop for curated goods
           </p>
         </div>
         {error && (
-          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg text-sm">
+          <div className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
             {error}
           </div>
         )}
+        <Input
+          label="Full Name"
+          type="text"
+          placeholder="John Doe"
+          value={formData.name}
+          onChange={(e) =>
+            handleChange("name", e.target.value)
+          }
+        />
+        <Input
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={formData.email}
+          onChange={(e) =>
+            handleChange("email", e.target.value)
+          }
+        />
+        <Input
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          value={formData.password}
+          onChange={(e) =>
+            handleChange("password", e.target.value)
+          }
+        />
 
-        <div className="space-y-4">
-          <input
-            value={form.name}
-            onChange={set("name")}
-            type="text"
-            placeholder="Full Name"
-            className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm
-            focus:outline-none focus:ring-2 focus:ring-neutral-300 transition"
-          />
+        {/* Confirm Password */}
+        <Input
+          label="Confirm Password"
+          type="password"
+          placeholder="••••••••"
+          value={formData.confirmPassword}
+          onChange={(e) =>
+            handleChange("confirmPassword", e.target.value)
+          }
+        />
 
-          <input
-            value={form.email}
-            onChange={set("email")}
-            type="email"
-            placeholder="Email"
-            className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm
-            focus:outline-none focus:ring-2 focus:ring-neutral-300 transition"
-          />
-
-          <input
-            value={form.pass}
-            onChange={set("pass")}
-            type="password"
-            placeholder="Password"
-            className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm
-            focus:outline-none focus:ring-2 focus:ring-neutral-300 transition"
-          />
-
-          <input
-            value={form.confirm}
-            onChange={set("confirm")}
-            type="password"
-            placeholder="Confirm Password"
-            className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm
-            focus:outline-none focus:ring-2 focus:ring-neutral-300 transition"
-          />
-        </div>
-        <button
-          className="w-full bg-neutral-900 text-white py-3 rounded-xl text-sm font-semibold
-          hover:bg-neutral-800 transition shadow-sm hover:shadow-md active:scale-[0.99]"
+        {/* Submit */}
+        <Button
+          type="submit"
+          loading={signupMutation.isPending}
+          className="mt-2"
         >
           Create Account
-        </button>
-        <div className="text-center text-sm text-neutral-500">
+        </Button>
+
+        {/* Footer */}
+        <div className="mt-5 text-center text-sm text-neutral-500">
           Already have an account?{" "}
           <Link
             href="/login"
-            className="text-amber-600 font-medium hover:text-amber-700"
+            className="font-semibold text-amber-600 transition hover:text-amber-700"
           >
             Sign in
           </Link>
         </div>
-
-      </div>
+      </form>
     </div>
   );
 }
