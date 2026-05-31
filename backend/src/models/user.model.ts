@@ -1,5 +1,5 @@
-import { pool } from '../db/database';
-import cacheService from '../cache/cache.service';
+import { pool } from '../db/database.js';
+import cacheService from '../cache/cache.service.js';
 
 export const createUserQuery = async (
   name: string,
@@ -38,24 +38,20 @@ export const findUserByEmailQuery = async (
 
 
 export const fetechAllUsersQuery = async () => {
-  const userRecord = cacheService.get('all_users');
-
-  if(userRecord){
-    return userRecord;
-  }
+  
   const result = await pool.query(
     'SELECT id, name, email FROM users',
   );
 
-  await cacheService.set('all_users', user, 300);
+  await cacheService.set('all_users', result.rows, 300);
   return result.rows;
 };
 
-export const fetchCurrentUserById = async (id) =>{
-    const result = await pool.query(
+export const fetchCurrentUserById = async (id:number) =>{
+  const result = await pool.query(
     'SELECT id, name, email FROM users WHERE id = $1',
     [id],
   );
 
   return result.rows[0];
-}
+};

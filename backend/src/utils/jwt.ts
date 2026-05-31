@@ -1,15 +1,21 @@
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
+
+export interface JwtPayload {
+  userId: string;
+  role: string;
+}
 
 export const signJwtToken = (
-  payload: object,
-  options?: jwt.SignOptions,
+  payload: JwtPayload,
+  options?: SignOptions,
 ) => {
-  const secret = process.env.JWT_SECRET as string;
-  
+  const secret = process.env.JWT_SECRET;
+
   if (!secret) {
     throw new Error('JWT_SECRET is not defined');
   }
 
-  const token = jwt.sign(payload, secret, options);
-  return { token };
+  return {
+    token: jwt.sign(payload, secret, options),
+  };
 };

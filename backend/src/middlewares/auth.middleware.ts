@@ -29,9 +29,9 @@ export const authMiddleware = (
     });
   }
 
-    const decoded = verifyJwtToken(token);
-    req.user = decoded;
-    next();
+  const decoded = verifyJwtToken(token);
+  req.user = decoded;
+  next();
   
 };
 

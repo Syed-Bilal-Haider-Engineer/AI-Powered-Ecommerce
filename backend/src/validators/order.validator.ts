@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { OrderValidator } from './order.validator';
 
 export const OrderValidator = z.object({
   user_id: z

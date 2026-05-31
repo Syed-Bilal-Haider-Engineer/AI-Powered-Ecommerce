@@ -10,7 +10,7 @@ export const productValidator = z.object({
     .string('Product description is required')
     .optional(),
 
- price: z.coerce
+  price: z.coerce
     .number()
     .positive('Price must be greater than 0'),
 

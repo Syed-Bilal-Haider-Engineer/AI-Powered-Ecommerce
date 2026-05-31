@@ -6,11 +6,11 @@ import {
   getProductByIdController,
   updateProductController,
   deleteProductController,
-} from '../controllers/product.controller';
-import { upload } from '../middlewares/multer.middleware';
-import { authorizeRole } from './../middlewares/role.middlleware';
-import { authMiddleware } from './../middlewares/auth.middleware';
-import { asyncHandler } from './../middlewares/asyncControllerType.middleware';
+} from '../controllers/product.controller.js';
+import { upload } from '../middlewares/multer.middleware.js';
+import { authorizeRole } from './../middlewares/role.middlleware.js';
+import { authMiddleware } from './../middlewares/auth.middleware.js';
+import { asyncHandler } from './../middlewares/asyncControllerType.middleware.js';
 const productRoutes = Router();
 
 productRoutes

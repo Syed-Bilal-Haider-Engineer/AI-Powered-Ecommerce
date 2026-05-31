@@ -1,11 +1,12 @@
-import bcrypt from 'bcrypt';
-import { CACHE_KEYS } from './../constants/cache.keys';
-import { hashPassword,comparePassword } from './../utils/secure-password';
+import { CACHE_KEYS } from './../constants/cache.keys.js';
+import { hashPassword,comparePassword } from './../utils/secure-password.js';
 import {
   createUserQuery,
   findUserByEmailQuery,
-  fetchCurrentUserById
-} from '../models/user.model.ts';
+  fetchCurrentUserById,
+  fetechAllUsersQuery,
+} from '../models/user.model.js';
+import cacheService from '../cache/cache.service.js';
 
 export const createUserService = async (
   name: string,
@@ -49,9 +50,8 @@ export const authenticateUser = async (
 };
 
 export const fetchAllUsersService = async () => {
-
-  const cacheKey = CACHE_KEYS.USER_PROFILE(userId);
-  const cachedUser = await cacheService.get(cacheKey);
+ 
+  const cachedUser = cacheService.get("all_users");
 
   if(cachedUser){
     return cachedUser;
@@ -60,6 +60,6 @@ export const fetchAllUsersService = async () => {
   return await fetechAllUsersQuery();
 };
 
-export const fetchCurrentUserService = async(id) => {
-  return await fetchCurrentUserById(id)
-}
+export const fetchCurrentUserService = async(id:number) => {
+  return await fetchCurrentUserById(id);
+};

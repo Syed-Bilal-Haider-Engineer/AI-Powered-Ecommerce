@@ -13,7 +13,7 @@ export const userSignUpValidator = z.object({
   password: z
     .string('Password is required')
     .min(6, 'Password must be at least 6 characters'),
-   role: z.enum(['user', 'admin']).default('user'),
+  role: z.enum(['user', 'admin']).default('user'),
 });
 
 export const userLoginValidator = z.object({

@@ -1,4 +1,4 @@
-import { pool } from '../db/database';
+import { pool } from '../db/database.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

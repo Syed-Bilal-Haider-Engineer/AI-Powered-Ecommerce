@@ -1,21 +1,21 @@
-import { pool } from '../db/database';
+import { pool } from '../db/database.js';
 
 export const createOrderQuery = async (
   user_id: number,
   total_amount: number,
   status: string = 'pending',
-  payment_intent_id: string
+  payment_intent_id?: string,
 ) => {
 
- const order = await pool.query(
-  `INSERT INTO orders (user_id, total_amount, status, payment_intent_id)
+  const order = await pool.query(
+    `INSERT INTO orders (user_id, total_amount, status, payment_intent_id)
    VALUES ($1, $2, $3, $4)
    RETURNING *`,
-  [user_id, total_amount, status, payment_intent_id]
-);
+    [user_id, total_amount, status, payment_intent_id],
+  );
 
   
-   return  order.rows[0]
+  return  order.rows[0];
 };
 
 export const createOrderItemQuery = async (

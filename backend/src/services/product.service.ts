@@ -1,11 +1,11 @@
-import { productSearchModel } from './../models/product-search.model';
+import { productSearchModel } from './../models/product-search.model.js';
 import {
   createProductQuery,
   getAllProductsQuery,
   getProductByIdQuery,
   updateProductQuery,
   deleteProductQuery,
-} from '../models/product.model';
+} from '../models/product.model.js';
 
 export const createProductService = async (
   name: string,

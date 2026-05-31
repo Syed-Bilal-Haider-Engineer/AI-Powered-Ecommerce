@@ -1,11 +1,10 @@
 import { Router } from 'express';
-import { asyncHandler } from './../middlewares/asyncControllerType.middleware';
-import { checkoutController } from './../controllers/checkout.controller';
+import { asyncHandler } from './../middlewares/asyncControllerType.middleware.js';
+import { checkoutController } from './../controllers/checkout.controller.js';
 import {
-  createOrderController,
   getOrdersController,
   getOrderByIdController,
-} from '../controllers/order.controller';
+} from '../controllers/order.controller.js';
 
 const orderRoutes = Router();
 

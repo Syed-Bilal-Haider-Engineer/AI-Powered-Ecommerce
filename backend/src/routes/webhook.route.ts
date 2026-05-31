@@ -1,7 +1,7 @@
 import express from 'express';
-import { stripe } from '../config/stripe.config';
-import pool from '../db/database';
-import { asyncHandler } from './../middlewares/asyncControllerType.middleware';
+import { stripe } from '../config/stripe.config.js';
+import pool from '../db/database.js';
+import { asyncHandler } from './../middlewares/asyncControllerType.middleware.js';
 const webhookRoute = express.Router();
 
 webhookRoute.post(
@@ -11,11 +11,11 @@ webhookRoute.post(
     const sig = req.headers['stripe-signature'] as string;
 
     let event;
-      event = stripe.webhooks.constructEvent(
-        req.body,
-        sig,
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      sig,
         process.env.STRIPE_WEBHOOK_SECRET!,
-      );
+    );
 
     if (event.type === 'payment_intent.succeeded') {
       const paymentIntent: any = event.data.object;

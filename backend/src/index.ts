@@ -1,19 +1,16 @@
 import express from 'express';
 import { Request, Response, NextFunction } from 'express';
-import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import jwt from 'jsonwebtoken';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { ensureDatabaseConnection } from './src/db/database';
-import authRoutes from './src/routes/auth.route';
-import authMiddleware from './src/middlewares/auth.middleware';
-import productRoutes from './src/routes/product.route';
-import orderRoutes from './src/routes/order.route';
-import rateLimter from './src/middlewares/ratelimiter.middleware';
-import webhookRoute from './src/routes/webhook.route';
-import userRoutes from './src/routes/user.route';
+import { ensureDatabaseConnection } from './db/database.js';
+import authRoutes from './routes/auth.route.js';
+import authMiddleware from './middlewares/auth.middleware.js';
+import productRoutes from './routes/product.route.js';
+import orderRoutes from './routes/order.route.js';
+import webhookRoute from './routes/webhook.route.js';
+import userRoutes from './routes/user.route.js';
 
 dotenv.config({ path: '.env' });
 
@@ -21,7 +18,6 @@ const app = express();
 const BASE_URL = process.env.BASE_URL || '/api';
 
 const PORT = 8000;
-const router = express.Router();
 const allowedOrigins = new Set(
   [
     'http://localhost:5173',

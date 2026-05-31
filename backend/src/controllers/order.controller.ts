@@ -1,37 +1,13 @@
-import { Request, Response, NextFunction } from 'express';
-
-import { HTTPSTATUS } from '../config/http.config';
-import { OrderValidator } from './../validators/order.validator';
+import { Request, Response } from 'express';
+import { HTTPSTATUS } from '../config/http.config.js';
 import {
-  createOrderService,
   getOrdersService,
   getOrderByIdService,
-} from '../services/order.service';
-
-export const createOrderController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  const body = OrderValidator.parse(req.body);
-
-  const order = await createOrderService(
-    body.user_id,
-    body.total_amount,
-    body.items,
-    body.status,
-  );
-
-  return res.status(HTTPSTATUS.CREATED).json({
-    message: 'Order created successfully',
-    order,
-  });
-};
+} from '../services/order.service.js';
 
 export const getOrdersController = async (
   req: Request,
-  res: Response,
-  next: NextFunction,
+  res: Response
 ) => {
   const orders = await getOrdersService();
 
@@ -42,8 +18,7 @@ export const getOrdersController = async (
 
 export const getOrderByIdController = async (
   req: Request,
-  res: Response,
-  next: NextFunction,
+  res: Response
 ) => {
   const order = await getOrderByIdService(Number(req.params.id));
 

@@ -1,6 +1,6 @@
 import {Router} from 'express';
-import { asyncHandler } from '../middlewares/asyncControllerType.middleware';
-import {fetchAllUsersController,currentUserController} from '../controllers/user.controller';
+import { asyncHandler } from '../middlewares/asyncControllerType.middleware.js';
+import {fetchAllUsersController,currentUserController} from '../controllers/user.controller.js';
 
 const userRoutes = Router();
 

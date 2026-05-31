@@ -1,5 +1,5 @@
-import { pool } from '../db/database';
-import cacheService from '../cache/cache.service';
+import { pool } from '../db/database.js';
+import cacheService from '../cache/cache.service.js';
 
 export const ProductSearchService= async (query: string) =>  {
   const normalizedQuery = query.trim().toLowerCase();
