@@ -1,4 +1,3 @@
-import { CACHE_KEYS } from './../constants/cache.keys.js';
 import { hashPassword,comparePassword } from './../utils/secure-password.js';
 import {
   createUserQuery,
@@ -51,7 +50,7 @@ export const authenticateUser = async (
 
 export const fetchAllUsersService = async () => {
  
-  const cachedUser = cacheService.get("all_users");
+  const cachedUser = cacheService.get('all_users');
 
   if(cachedUser){
     return cachedUser;

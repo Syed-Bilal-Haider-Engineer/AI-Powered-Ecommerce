@@ -82,7 +82,7 @@ export const getAllProductsController = async (req: Request, res: Response) => {
 
 export const getProductByIdController = async (
   req: Request,
-  res: Response
+  res: Response,
 ) => {
   const id = Number(req.params.id);
 
@@ -148,7 +148,7 @@ export const searchProducts = async (req: Request, res: Response) => {
 
   const result = await ProductSearchService(q);
 
- return res.json({
+  return res.json({
     success: true,
     ...result,
   });

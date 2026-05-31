@@ -7,7 +7,7 @@ import {
 
 export const getOrdersController = async (
   req: Request,
-  res: Response
+  res: Response,
 ) => {
   const orders = await getOrdersService();
 
@@ -18,7 +18,7 @@ export const getOrdersController = async (
 
 export const getOrderByIdController = async (
   req: Request,
-  res: Response
+  res: Response,
 ) => {
   const order = await getOrderByIdService(Number(req.params.id));
 

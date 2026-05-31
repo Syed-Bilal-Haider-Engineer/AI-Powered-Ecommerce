@@ -9,9 +9,7 @@ webhookRoute.post(
   express.raw({ type: 'application/json' }),
   asyncHandler(async (req, res) => {
     const sig = req.headers['stripe-signature'] as string;
-
-    let event;
-    event = stripe.webhooks.constructEvent(
+    const event = stripe.webhooks.constructEvent(
       req.body,
       sig,
         process.env.STRIPE_WEBHOOK_SECRET!,

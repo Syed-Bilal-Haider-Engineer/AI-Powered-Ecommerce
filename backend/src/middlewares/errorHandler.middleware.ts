@@ -1,13 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
-import { HTTPSTATUS } from '../config/http.config';
-import { ErrorCodeEnum } from '../enums/error-code.enum';
-import { AppError } from './../utils/app-error';
+import { HTTPSTATUS } from '../config/http.config.js';
+import { ErrorCodeEnum } from '../enums/error-code.enum.js';
+import { AppError } from './../utils/app-error.js';
 
 export const errorHandler = (
   error: any,
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
   
   if (error instanceof AppError) {

@@ -1,10 +1,9 @@
 import { Pool } from 'pg';
 import dotenv from 'dotenv';
-import { Request } from 'express';
-import { Response } from 'express';
+import { Request,Response } from 'express';
 import { NextFunction } from 'express';
-import { HTTPSTATUS } from './../config/http.config';
-import { connectRedis } from '../config/redis.config';
+import { HTTPSTATUS } from './../config/http.config.js';
+import { connectRedis } from '../config/redis.config.js';
 
 dotenv.config();
 
