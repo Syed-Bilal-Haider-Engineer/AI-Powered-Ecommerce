@@ -142,6 +142,6 @@ INSERT INTO users (
 VALUES (
   'Admin',
   'admin@example.com',
-  '$2b$10$hashedpassword',
+  '$2b$10$qYf2OaHeKulXZBHffLw4yu9XBVbnsL97Z/zBJhUKr2Vn0W54fEmxO',
   'admin'
 );

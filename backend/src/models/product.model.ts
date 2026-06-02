@@ -59,15 +59,15 @@ export const getProductByIdQuery = async (
 
   return result.rows[0];
 };
-
 export const updateProductQuery = async (
   id: number,
   name: string,
   description: string,
   price: number,
   stock: number,
+  image_url?: string,
+  image_public_id?: string,
 ) => {
-
   const result = await pool.query(
     `
       UPDATE products
@@ -75,11 +75,13 @@ export const updateProductQuery = async (
         name = $1,
         description = $2,
         price = $3,
-        stock = $4
-      WHERE id = $5
+        stock = $4,
+        image_url = COALESCE($5, image_url),
+        image_public_id = COALESCE($6, image_public_id)
+      WHERE id = $7
       RETURNING *
     `,
-    [name, description, price, stock, id],
+    [name, description, price, stock, image_url || null, image_public_id || null, id],
   );
 
   return result.rows[0];

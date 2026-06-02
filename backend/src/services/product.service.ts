@@ -31,7 +31,7 @@ export const getAllProductsService = async () => {
 };
 
 export const getProductByIdService = async (
-  id: number,
+  id: any,
 ) => {
 
   return getProductByIdQuery(id);
@@ -43,14 +43,17 @@ export const updateProductService = async (
   description: string,
   price: number,
   stock: number,
+  image_url?: string,
+  image_public_id?: string,
 ) => {
-
   return updateProductQuery(
     id,
     name,
     description,
     price,
     stock,
+    image_url,
+    image_public_id,
   );
 };
 

@@ -2,6 +2,7 @@ import {
   getOrdersQuery,
   getOrderByIdQuery,
   getOrderItemsByOrderIdQuery,
+  getOrderCurrentUserQuery,
 } from '../models/order.model.js';
 
 export const getOrdersService = async () => {
@@ -26,3 +27,7 @@ export const getOrderByIdService = async (
     items,
   };
 };
+
+export const getOrdersCurrentUser = async(userId:number) =>{
+  return getOrderCurrentUserQuery(userId)
+}

@@ -13,6 +13,7 @@ import {
   updateProductService,
   deleteProductService,
 } from '../services/product.service.js';
+import { getProductByIdQuery } from '../models/product.model.js';
 
 const streamUpload = (buffer: Buffer) => {
   return new Promise<any>((resolve, reject) => {
@@ -85,7 +86,6 @@ export const getProductByIdController = async (
   res: Response,
 ) => {
   const id = Number(req.params.id);
-
   const cacheKey = CACHE_KEYS.PRODUCT_BY_ID(id);
   const cached = await cacheService.get(cacheKey);
   if (cached) {
@@ -94,8 +94,7 @@ export const getProductByIdController = async (
     });
   }
 
-  const product = await getProductByIdService(Number(req.params.id));
-
+  const product = await getProductByIdService(req.params.id);
   if (!product) {
     return res.status(HTTPSTATUS.NOT_FOUND).json({
       message: 'Product not found',
@@ -109,17 +108,42 @@ export const getProductByIdController = async (
 
 export const updateProductController = async (req: Request, res: Response) => {
   const body = productValidator.parse(req.body);
+  const productId = Number(req.params.id);
+  const file = req.file as Express.Multer.File;
+
+  let imageUrl: string | undefined;
+  let imagePublicId: string | undefined;
+
+  if (file) {
+    const oldProduct = await getProductByIdQuery(productId); 
+    if (oldProduct?.image_public_id) {
+      await cloudinary.uploader.destroy(oldProduct.image_public_id);
+    }
+
+    const uploadResult = await streamUpload(file.buffer);
+    imageUrl = uploadResult.secure_url;
+    imagePublicId = uploadResult.public_id;
+  }
 
   const updatedProduct = await updateProductService(
-    Number(req.params.id),
+    productId,
     body.name,
     body.description || '',
-    body.price,
-    body.stock,
+    Number(body.price),
+    Number(body.stock),
+    imageUrl,
+    imagePublicId
   );
 
+  if (!updatedProduct) {
+    return res.status(HTTPSTATUS.NOT_FOUND).json({
+      success: false,
+      message: 'Product not found',
+    });
+  }
+
   await cacheService.del(CACHE_KEYS.PRODUCTS_ALL);
-  await cacheService.del(CACHE_KEYS.PRODUCT_BY_ID(Number(req.params.id)));
+  await cacheService.del(CACHE_KEYS.PRODUCT_BY_ID(productId));
 
   return res.status(HTTPSTATUS.OK).json({
     message: 'Product updated successfully',
@@ -137,19 +161,18 @@ export const deleteProductController = async (req: Request, res: Response) => {
 };
 
 export const searchProducts = async (req: Request, res: Response) => {
-  const q = req.query.q as string;
+  const query = req.query.q as string;
 
-  if (!q) {
+  if (!query) {
     return res.status(HTTPSTATUS.BAD_REQUEST).json({
       success: false,
-      message: 'Search query is required',
+      message: 'Search query is required!',
     });
   }
 
-  const result = await ProductSearchService(q);
-
+  const result = await ProductSearchService(query);
   return res.json({
     success: true,
-    ...result,
+    products:result?.data,
   });
 };

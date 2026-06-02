@@ -11,7 +11,6 @@ export const checkoutService = async (userId: number, cart: any[]) => {
     (sum, item) => sum + Number(item.price) * item.qty,
     0,
   );
-  console.log('cart==>',cart,'userid',userId);
 
   const payment = await createPaymentIntent(total_amount, {
     userId: userId?.toString(),
