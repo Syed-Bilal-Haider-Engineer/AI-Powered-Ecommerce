@@ -4,6 +4,5 @@ import ProductDetailPage from "@/src/features/products/Product-details";
 
 export default function Page() {
   const params = useParams();
-  console.log("params==>", params)
-  return <ProductDetailPage productId={params?.id} />;
+  return <ProductDetailPage productId={Number(params?.id)} />;
 }
