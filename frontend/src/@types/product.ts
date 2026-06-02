@@ -2,9 +2,9 @@ export type Product = {
   id:string;
   name: string;
   description: string;
-  price: string;
+  price: number;
   stock: number;
-  image_url: string;
+  image_url?: string;
   compact?: boolean;
 };
 
@@ -15,3 +15,5 @@ export type ProductsResponse = {
 export type ProductResponse = {
   product: Product;
 };
+ 
+export type ProductFormData = Omit<Product, "id">;

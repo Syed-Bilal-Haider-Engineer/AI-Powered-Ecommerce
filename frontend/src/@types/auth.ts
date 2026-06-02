@@ -1,9 +1,13 @@
+export type UserRole = "ADMIN" | "USER";
+ 
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+ 
 export interface AuthResponse {
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    role: "ADMIN" | "USER"
-  };
+  user: User;
   token?: string;
 }
