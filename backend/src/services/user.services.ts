@@ -62,3 +62,8 @@ export const fetchAllUsersService = async () => {
 export const fetchCurrentUserService = async(id:number) => {
   return await fetchCurrentUserById(id);
 };
+
+export const checkIsExistingUserService = async (email:string) => {
+  const user = await findUserByEmailQuery(email);
+  return !!user;
+}

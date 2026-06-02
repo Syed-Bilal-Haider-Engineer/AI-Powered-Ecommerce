@@ -1,12 +1,13 @@
-import { Request, Response, NextFunction } from 'express';
+import {  Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { AppError } from '../utils/app-error';
-import { HTTPSTATUS } from '../config/http.config';
-import { ErrorCodeEnum } from '../enums/error-code.enum';
+import { AppError } from '../utils/app-error.js';
+import { HTTPSTATUS } from '../config/http.config.js';
+import { ErrorCodeEnum } from '../enums/error-code.enum.js';
+import { AuthenticatedRequest } from '../types/type.js';
 
-const verifyJwtToken = (token: string) => {
+const verifyJwtToken = (token: string):AuthenticatedRequest => {
   try {
-    return jwt.verify(token, process.env.JWT_SECRET as string);
+    return jwt.verify(token, process.env.JWT_SECRET as string) as AuthenticatedRequest;
   } catch {
     throw new AppError(
       'Invalid token',
@@ -17,14 +18,14 @@ const verifyJwtToken = (token: string) => {
 };
 
 export const authMiddleware = (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
 ) => {
   const token = req.cookies.token;
 
   if (!token) {
-    return res.status(401).json({
+    return res.status(HTTPSTATUS.UNAUTHORIZED).json({
       message: 'Unauthorized',
     });
   }

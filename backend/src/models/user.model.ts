@@ -49,7 +49,7 @@ export const fetechAllUsersQuery = async () => {
 
 export const fetchCurrentUserById = async (id:number) =>{
   const result = await pool.query(
-    'SELECT id, name, email FROM users WHERE id = $1',
+    'SELECT id, name, email, role FROM users WHERE id = $1',
     [id],
   );
 

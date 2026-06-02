@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { HTTPSTATUS } from '../config/http.config.js';
+
 import {
   userSignUpValidator,
   userLoginValidator,
@@ -7,9 +8,10 @@ import {
 import {
   createUserService,
   authenticateUser,
+  checkIsExistingUserService,
 } from '../services/user.services.js';
-import { findUserByEmailQuery } from '../models/user.model.js';
 import { signJwtToken } from '../utils/jwt.js';
+import { AuthenticatedRequest } from '../types/type.js';
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -17,23 +19,18 @@ const COOKIE_OPTIONS = {
   sameSite: 'lax' as const,
 };
 
-export const signupController = async (
-  req: Request,
-  res: Response,
-) => {
+export const signupController = async (req: Request, res: Response) => {
   const validationResult = userSignUpValidator.safeParse(req.body);
 
   if (!validationResult.success) {
     return res.status(HTTPSTATUS.BAD_REQUEST).json({
-      errors: validationResult.error.issues.map(
-        (issue) => issue.message,
-      ),
+      errors: validationResult.error.issues.map((issue) => issue.message),
     });
   }
 
   const { name, email, password, role } = validationResult.data;
 
-  const existingUser = await findUserByEmailQuery(email);
+  const existingUser = await checkIsExistingUserService(email);
 
   if (existingUser) {
     return res.status(HTTPSTATUS.CONFLICT).json({
@@ -41,12 +38,7 @@ export const signupController = async (
     });
   }
 
-  const newUser = await createUserService(
-    name,
-    email,
-    password,
-    role,
-  );
+  const newUser = await createUserService(name, email, password, role);
 
   return res.status(HTTPSTATUS.CREATED).json({
     message: 'User created successfully',
@@ -59,17 +51,12 @@ export const signupController = async (
   });
 };
 
-export const loginController = async (
-  req: Request,
-  res: Response,
-) => {
+export const loginController = async (req: Request, res: Response) => {
   const validationResult = userLoginValidator.safeParse(req.body);
 
   if (!validationResult.success) {
     return res.status(HTTPSTATUS.BAD_REQUEST).json({
-      errors: validationResult.error.issues.map(
-        (issue) => issue.message,
-      ),
+      errors: validationResult.error.issues.map((issue) => issue.message),
     });
   }
 
@@ -83,15 +70,10 @@ export const loginController = async (
     });
   }
 
-  const { token } = signJwtToken(
-    {
-      userId: user.id,
-      role: user.role,
-    },
-    {
-      expiresIn:Number(process.env.JWT_EXPIRES_IN!),
-    },
-  );
+  const { token } = signJwtToken({
+    userId: user.id,
+    role: user.role,
+  });
 
   res.cookie('token', token, {
     ...COOKIE_OPTIONS,
@@ -109,13 +91,14 @@ export const loginController = async (
   });
 };
 
-export const logoutController = async(
-  req: Request,
-  res: Response,
+export const logoutController = async (
+  req: AuthenticatedRequest,
+  res: Response
 ) => {
-  res.clearCookie('token', COOKIE_OPTIONS);
 
-  return res.status(HTTPSTATUS.OK).json({
-    message: 'Logout successful',
-  });
+    res.clearCookie("token", COOKIE_OPTIONS);
+    return res.status(HTTPSTATUS.OK).json({
+      message: "Logout successful",
+    });
+
 };

@@ -5,15 +5,42 @@ import {
 } from './../services/user.services.js';
 import { HTTPSTATUS } from './../config/http.config.js';
 import { AuthenticatedRequest } from '../types/type.js';
+import cacheService from '../cache/cache.service.js';
 
-export const currentUserController = async (req: AuthenticatedRequest, res: Response) => {
+export const currentUserController = async (
+  req: AuthenticatedRequest,
+  res: Response
+) => {
   const isExistUser = req.user as any;
+
   if (!isExistUser?.userId) {
     return res.status(HTTPSTATUS.UNAUTHORIZED).json({
-      message: 'Unauthorized',
+      message: "Unauthorized",
     });
   }
-  const user = await fetchCurrentUserService(isExistUser?.userId);
+
+  const userId = isExistUser.userId;
+  const cacheKey = `user:${userId}`;
+
+  const cachedUser = await cacheService.get(cacheKey);
+
+  if (cachedUser) {
+    return res.status(HTTPSTATUS.OK).json({
+      source: "cache",
+      user: cachedUser,
+    });
+  }
+
+  const user = await fetchCurrentUserService(userId);
+
+  if (!user) {
+    return res.status(HTTPSTATUS.NOT_FOUND).json({
+      message: "User not found",
+    });
+  }
+
+  await cacheService.set(cacheKey, user, 60 * 60 * 30);
+
   return res.status(HTTPSTATUS.OK).json({
     user,
   });
