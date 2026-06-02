@@ -6,6 +6,7 @@ import {
   getProductByIdController,
   updateProductController,
   deleteProductController,
+  searchProducts,
 } from '../controllers/product.controller.js';
 import { upload } from '../middlewares/multer.middleware.js';
 import { authorizeRole } from './../middlewares/role.middlleware.js';
@@ -16,12 +17,30 @@ const productRoutes = Router();
 productRoutes
   .route('/')
   .get(asyncHandler(getAllProductsController))
-  .post(authMiddleware, authorizeRole(['admin']), upload.single('image'), asyncHandler(createProductController));
+  .post(authMiddleware, upload.single('image'), asyncHandler(createProductController));
 
-productRoutes
-  .route('/:id')
-  .get(getProductByIdController)
-  .put(authMiddleware, authorizeRole(['admin']), asyncHandler(updateProductController))
-  .delete(authMiddleware, authorizeRole(['admin']), asyncHandler(deleteProductController));
+productRoutes.get('/search', asyncHandler(searchProducts));
+
+productRoutes.get(
+  "/:id",
+  asyncHandler(getProductByIdController)
+);
+
+productRoutes.put(
+  "/:id",
+  authMiddleware,
+    authorizeRole(["admin"]),
+  upload.single("image"),
+  asyncHandler(updateProductController)
+);
+
+productRoutes.delete(
+  "/:id",
+  authMiddleware,
+  authorizeRole(["admin"]),
+  asyncHandler(deleteProductController)
+);
+
+
 
 export default productRoutes;
