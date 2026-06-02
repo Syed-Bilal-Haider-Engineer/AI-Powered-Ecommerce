@@ -1,4 +1,4 @@
-import redisClient from '../config/redis.config';
+import redisClient from "../config/redis.config.js";
 
 class CacheService {
   async get<T>(key: string): Promise<T | null> {
