@@ -2,18 +2,20 @@
 
 import Image from "next/image";
 import type { Product } from "../../@types/product";
+import AddToCartButton from './AddtoCartButton';
 
 export default function Card({
+  id,
   name,
   description,
   price,
   stock,
-  image_url,
+  image_url = "https://images.unsplash.com/photo-1517705008128-361805f42e86",
   compact = false,
 }: Product) {
   return (
     <div
-      className={`group overflow-hidden rounded-[28px] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl ${
+      className={`group overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl ${
         compact ? "max-w-sm" : ""
       }`}
     >
@@ -41,10 +43,7 @@ export default function Card({
 
         <div className="mt-4 flex items-center justify-between">
           <div className="text-lg font-bold text-neutral-900">€{price}</div>
-
-          <button className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm text-white hover:bg-neutral-800">
-            Add to Cart
-          </button>
+          <AddToCartButton product={{name, price,id, image_url}}/>
         </div>
       </div>
     </div>
