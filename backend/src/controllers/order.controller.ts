@@ -1,13 +1,13 @@
-import { Request, Response } from "express";
-import { HTTPSTATUS } from "../config/http.config.js";
+import { Request, Response } from 'express';
+import { HTTPSTATUS } from '../config/http.config.js';
 import {
   getOrdersService,
   getOrderByIdService,
   getOrdersCurrentUser,
-} from "../services/order.service.js";
-import { AuthenticatedRequest } from "../types/type.js";
-import cacheService from "../cache/cache.service.js";
-import { ORDER_CACHE_KEYS } from "../constants/cache.keys.js";
+} from '../services/order.service.js';
+import { AuthenticatedRequest } from '../types/type.js';
+import cacheService from '../cache/cache.service.js';
+import { ORDER_CACHE_KEYS } from '../constants/cache.keys.js';
 
 export const getOrdersController = async (_req: Request, res: Response) => {
   try {
@@ -15,7 +15,7 @@ export const getOrdersController = async (_req: Request, res: Response) => {
 
     if (cached) {
       return res.status(HTTPSTATUS.OK).json({
-        source: "cache",
+        source: 'cache',
         orders: cached,
       });
     }
@@ -25,12 +25,12 @@ export const getOrdersController = async (_req: Request, res: Response) => {
     await cacheService.set(ORDER_CACHE_KEYS.ORDERS_ALL, orders, 60 * 10); // 10 min
 
     return res.status(HTTPSTATUS.OK).json({
-      source: "db",
+      source: 'db',
       orders,
     });
   } catch (error) {
     return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
-      message: "Failed to fetch orders",
+      message: 'Failed to fetch orders',
     });
   }
 };
@@ -40,12 +40,12 @@ export const getOrderByIdController = async (req: Request, res: Response) => {
     const orderId = Number(req.params.id);
 
     const cached = await cacheService.get(
-      ORDER_CACHE_KEYS.ORDER_BY_ID(orderId)
+      ORDER_CACHE_KEYS.ORDER_BY_ID(orderId),
     );
 
     if (cached) {
       return res.status(HTTPSTATUS.OK).json({
-        source: "cache",
+        source: 'cache',
         order: cached,
       });
     }
@@ -54,49 +54,49 @@ export const getOrderByIdController = async (req: Request, res: Response) => {
 
     if (!order) {
       return res.status(HTTPSTATUS.NOT_FOUND).json({
-        message: "Order not found",
+        message: 'Order not found',
       });
     }
 
     await cacheService.set(
       ORDER_CACHE_KEYS.ORDER_BY_ID(orderId),
       order,
-      60 * 30 // 30 min
+      60 * 30, // 30 min
     );
 
     return res.status(HTTPSTATUS.OK).json({
-      source: "db",
+      source: 'db',
       order,
     });
   } catch (error) {
     return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
-      message: "Failed to fetch order",
+      message: 'Failed to fetch order',
     });
   }
 };
 
 export const getOrderByCurrentUserController = async (
   req: AuthenticatedRequest,
-  res: Response
+  res: Response,
 ) => {
   try {
-    const currentUser = req.user as any;
+    const currentUser = req.user as AuthenticatedRequest['user'] | undefined;
 
     if (!currentUser?.userId) {
       return res.status(HTTPSTATUS.UNAUTHORIZED).json({
-        message: "Unauthorized",
+        message: 'Unauthorized',
       });
     }
 
     const userId = currentUser.userId;
 
     const cached = await cacheService.get(
-      ORDER_CACHE_KEYS.ORDERS_BY_USER(userId)
+      ORDER_CACHE_KEYS.ORDERS_BY_USER(String(userId)),
     );
 
     if (cached) {
       return res.status(HTTPSTATUS.OK).json({
-        source: "cache",
+        source: 'cache',
         order: cached,
       });
     }
@@ -104,18 +104,18 @@ export const getOrderByCurrentUserController = async (
     const order = await getOrdersCurrentUser(userId);
 
     await cacheService.set(
-      ORDER_CACHE_KEYS.ORDERS_BY_USER(userId),
+      ORDER_CACHE_KEYS.ORDERS_BY_USER(String(userId)),
       order,
-      60 * 5 
+      60 * 5,
     );
 
     return res.status(HTTPSTATUS.OK).json({
-      source: "db",
+      source: 'db',
       order,
     });
   } catch (error) {
     return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
-      message: "Failed to fetch user orders",
+      message: 'Failed to fetch user orders',
     });
   }
 };

@@ -7,9 +7,15 @@ export const checkoutController = async (
   req: AuthenticatedRequest,
   res: Response
 ) => {
-    const userId = Number(req.user?.userId);
-    const result = await checkoutService(userId, req.body);
+    const user = req.user as AuthenticatedRequest["user"] | undefined;
+    if (!user?.userId) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized",
+    });
+  }
+    const result = await checkoutService(user?.userId, req.body);
     await cacheService.del("orders:all"); 
-    await cacheService.del(`orders:user:${userId}`); 
+    await cacheService.del(`orders:user:${user?.userId}`); 
     return res.status(200).json(result);
 };

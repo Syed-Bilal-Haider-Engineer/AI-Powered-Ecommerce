@@ -11,7 +11,7 @@ export const currentUserController = async (
   req: AuthenticatedRequest,
   res: Response
 ) => {
-  const isExistUser = req.user as any;
+  const isExistUser = req.user as AuthenticatedRequest["user"] | undefined;
 
   if (!isExistUser?.userId) {
     return res.status(HTTPSTATUS.UNAUTHORIZED).json({
