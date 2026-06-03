@@ -65,5 +65,6 @@ jobs:
       - name: Deploy to Railway
         working-directory: backend
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+            RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+            DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: railway up --service backend --detach
