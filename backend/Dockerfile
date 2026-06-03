@@ -11,7 +11,7 @@ COPY . .
 
 RUN pnpm run build
 
-RUN ls dist/scripts/
+RUN cp -r src/db/migerations dist/db/migerations
 
 FROM node:20-alpine AS runner
 
@@ -26,5 +26,4 @@ COPY --from=builder /usr/src/app/dist ./dist
 
 EXPOSE 5000
 
-# Run migrations then start
 CMD ["sh", "-c", "node dist/scripts/db_script.js && node dist/index.js"]
