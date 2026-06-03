@@ -38,6 +38,9 @@ importers:
       jsonwebtoken:
         specifier: ^9.0.3
         version: 9.0.3
+      multer:
+        specifier: ^2.1.1
+        version: 2.1.1
       pg:
         specifier: ^8.21.0
         version: 8.21.0
@@ -93,9 +96,6 @@ importers:
       eslint-config-prettier:
         specifier: ^10.1.8
         version: 10.1.8(eslint@10.4.0)
-      multer:
-        specifier: ^2.1.1
-        version: 2.1.1
       prettier:
         specifier: ^3.8.3
         version: 3.8.3
