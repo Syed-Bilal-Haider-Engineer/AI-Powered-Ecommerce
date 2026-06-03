@@ -11,8 +11,9 @@ COPY . .
 
 RUN pnpm run build
 
-RUN cp -r src/db/migerations dist/db/migerations
-
+# -------------------------
+# Runner stage
+# -------------------------
 FROM node:20-alpine AS runner
 
 RUN corepack enable && corepack prepare pnpm@10.19.0 --activate
