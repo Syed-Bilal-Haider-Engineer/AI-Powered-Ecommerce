@@ -19,9 +19,7 @@ const BASE_URL = process.env.BASE_URL || '/api';
 const PORT = 5000;
 const allowedOrigins = new Set(
   [
-    'http://localhost:5173',
-    'http://localhost:3001',
-    'http://localhost:3000',
+    'https://firefleeb-webshop.vercel.app/',
     process.env.FRONTEND_ORIGIN,
   ].filter(Boolean),
 );
