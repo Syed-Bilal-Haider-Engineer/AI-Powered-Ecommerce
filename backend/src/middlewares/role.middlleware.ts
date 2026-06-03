@@ -3,19 +3,25 @@ import { HTTPSTATUS } from '../config/http.config.js';
 import { AuthenticatedRequest } from '../types/type.js';
 
 export const authorizeRole = (roles: string[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  return (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): void => {
     const user = req.user as { role?: string };
 
     if (!user) {
-      return res.status(HTTPSTATUS.UNAUTHORIZED).json({
-        message: 'Unauthorized'
+      res.status(HTTPSTATUS.UNAUTHORIZED).json({
+        message: 'Unauthorized',
       });
+      return;
     }
 
     if (!roles.includes(user?.role || '')) {
-      return res.status(HTTPSTATUS.FORBIDDEN).json({
+      res.status(HTTPSTATUS.FORBIDDEN).json({
         message: 'Access denied',
       });
+      return;
     }
 
     next();

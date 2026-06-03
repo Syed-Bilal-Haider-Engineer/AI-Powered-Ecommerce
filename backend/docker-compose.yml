@@ -1,31 +1,10 @@
 services:
   backend:
     build:
-      context: .        # ← point to the backend subfolder
+      context: .
       dockerfile: Dockerfile
     ports:
-      - "5000:5000"
+      - "8000:5000"
     env_file:
       - .env
-    environment:
-      DATABASE_URL: postgres://postgres:${DB_PASSWORD}@db:5432/${DB_NAME}
-      REDIS_URL: redis://redis:6379
-    depends_on:
-      - db
-      - redis
-
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-  redis:
-    image: redis:7-alpine
-    command: redis-server --appendonly yes
-
-volumes:
-  pgdata:
+    restart: on-failure

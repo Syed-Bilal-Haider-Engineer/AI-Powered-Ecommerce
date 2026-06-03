@@ -9,7 +9,7 @@ import { AuthenticatedRequest } from "../types/type.js";
 import cacheService from "../cache/cache.service.js";
 import { ORDER_CACHE_KEYS } from "../constants/cache.keys.js";
 
-export const getOrdersController = async (req: Request, res: Response) => {
+export const getOrdersController = async (_req: Request, res: Response) => {
   try {
     const cached = await cacheService.get(ORDER_CACHE_KEYS.ORDERS_ALL);
 

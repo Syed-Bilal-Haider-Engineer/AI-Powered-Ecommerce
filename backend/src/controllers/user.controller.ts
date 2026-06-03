@@ -46,7 +46,7 @@ export const currentUserController = async (
   });
 };
 
-export const fetchAllUsersController = async (req: Request, res: Response) => {
+export const fetchAllUsersController = async (_req: Request, res: Response) => {
   const allUser = await fetchAllUsersService();
   return res.status(HTTPSTATUS.OK).json({
     allUser,

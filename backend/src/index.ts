@@ -73,7 +73,7 @@ app.use(cors(corsOptions));
 
 app.use(helmet());
 
-app.get('/health', (req: Request, res:Response) => {
+app.get('/health', (_req: Request, res:Response) => {
   const healthcheck = {
     status: 'healthy',
     uptime: process.uptime(),

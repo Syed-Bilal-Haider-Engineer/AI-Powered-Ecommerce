@@ -92,10 +92,10 @@ export const loginController = async (req: Request, res: Response) => {
 };
 
 export const logoutController = async (
-  req: AuthenticatedRequest,
+  _req: AuthenticatedRequest,
   res: Response
 ) => {
-
+     
     res.clearCookie("token", COOKIE_OPTIONS);
     return res.status(HTTPSTATUS.OK).json({
       message: "Logout successful",

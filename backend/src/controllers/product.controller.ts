@@ -64,7 +64,7 @@ export const createProductController = async (req: Request, res: Response) => {
   });
 };
 
-export const getAllProductsController = async (req: Request, res: Response) => {
+export const getAllProductsController = async (_req: Request, res: Response) => {
   const cached = await cacheService.get(CACHE_KEYS.PRODUCTS_ALL);
   if (cached) {
     return res.status(HTTPSTATUS.OK).json({

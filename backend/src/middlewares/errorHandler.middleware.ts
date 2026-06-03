@@ -1,11 +1,11 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
 import { HTTPSTATUS } from '../config/http.config.js';
 import { ErrorCodeEnum } from '../enums/error-code.enum.js';
 import { AppError } from './../utils/app-error.js';
 
 export const errorHandler = (
   error: any,
-  req: Request,
+  _req: Request,
   res: Response,
 ) => {
   
