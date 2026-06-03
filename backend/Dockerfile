@@ -8,9 +8,12 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+
+ARG DATABASE_URL
+ENV DATABASE_URL=$DATABASE_URL
+
 RUN pnpm run db:migrate
 RUN pnpm run build
-
 
 FROM node:20-alpine AS runner
 
