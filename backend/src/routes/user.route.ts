@@ -6,5 +6,5 @@ import authMiddleware from '../middlewares/auth.middleware.js';
 const userRoutes = Router();
 
 userRoutes.get('/fetchAllusers',authMiddleware, asyncHandler(fetchAllUsersController));
-userRoutes.get('/current-user', authMiddleware, asyncHandler(currentUserController));
+userRoutes.get('/current-user', asyncHandler(currentUserController));
 export default userRoutes;
