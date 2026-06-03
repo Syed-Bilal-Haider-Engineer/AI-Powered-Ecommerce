@@ -1,20 +1,30 @@
 "use client";
 
-import { ShoppingCart, Menu, User, LogOut, LayoutDashboard, X } from "lucide-react";
+import {
+  ShoppingCart,
+  Menu,
+  User,
+  LogOut,
+  LayoutDashboard,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
-import dynamic from 'next/dynamic'
+import dynamic from "next/dynamic";
 import { useCart } from "../../context/cart-context";
-import { useCurrentUser, useLogout } from "@/src/features/auth/queries/auth.queries";
+import {
+  useCurrentUser,
+  useLogout,
+} from "@/src/features/auth/queries/auth.queries";
 import { usePathname, useRouter } from "next/navigation";
 
-const CartDrawer = dynamic(() => import('../../features/cart/Cart'), {
-  ssr: false, 
+const CartDrawer = dynamic(() => import("../../features/cart/Cart"), {
+  ssr: false,
 });
 export default function Navbar() {
   const router = useRouter();
   const path = usePathname();
-  console.log("router ==>",path);
+ 
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -41,39 +51,42 @@ export default function Navbar() {
   }
 
   const isActive = (href: string) => {
-  if (href === "/") return path === "/";
-  return path.startsWith(href);
-};
+    if (href === "/") return path === "/";
+    return path.startsWith(href);
+  };
 
   return (
     <>
       <nav className="sticky top-0 z-50 border-b border-neutral-100 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
-          <Link href="/" className="font-serif text-2xl font-bold text-neutral-900">
+          <Link
+            href="/"
+            className="font-serif text-2xl font-bold text-neutral-900"
+          >
             WebShop<span className="text-amber-600">.</span>
           </Link>
 
           <div className="hidden gap-7 text-sm font-medium text-neutral-700 md:flex">
             <Link
-  href="/"
-  className={`transition ${
-    isActive("/")
-      ? "text-amber-600 font-semibold"
-      : "text-neutral-700 hover:text-neutral-900"
-  }`}
->
-  Home
-</Link>
+              href="/"
+              className={`transition ${
+                isActive("/")
+                  ? "text-amber-600 font-semibold"
+                  : "text-neutral-700 hover:text-neutral-900"
+              }`}
+            >
+              Home
+            </Link>
             <Link
-  href="/products"
-  className={`transition ${
-    isActive("/products")
-      ? "text-amber-600 font-semibold"
-      : "text-neutral-700 hover:text-neutral-900"
-  }`}
->
-  Shop
-</Link>
+              href="/products"
+              className={`transition ${
+                isActive("/products")
+                  ? "text-amber-600 font-semibold"
+                  : "text-neutral-700 hover:text-neutral-900"
+              }`}
+            >
+              Shop
+            </Link>
             {isAuthenticated && (
               <Link
                 href="/order"
@@ -139,7 +152,8 @@ export default function Navbar() {
               </button>
             )}
 
-            <button
+           {user ? (
+             <button
               onClick={() => setCartOpen(true)}
               className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 transition hover:bg-neutral-200"
             >
@@ -150,6 +164,7 @@ export default function Navbar() {
                 </span>
               )}
             </button>
+           ): ""}
 
             <button
               onClick={() => setMobileOpen((p) => !p)}
@@ -163,24 +178,41 @@ export default function Navbar() {
         {mobileOpen && (
           <div className="border-t border-neutral-100 bg-white px-4 py-4 md:hidden">
             <div className="flex flex-col gap-4 text-sm font-medium text-neutral-700">
-              <Link href="/" onClick={() => setMobileOpen(false)}>Home</Link>
-              <Link href="/products" onClick={() => setMobileOpen(false)}>Shop</Link>
+              <Link href="/" onClick={() => setMobileOpen(false)}>
+                Home
+              </Link>
+              <Link href="/products" onClick={() => setMobileOpen(false)}>
+                Shop
+              </Link>
               {isAuthenticated && (
-                <Link href="/order" onClick={() => setMobileOpen(false)}>Orders</Link>
+                <Link href="/order" onClick={() => setMobileOpen(false)}>
+                  Orders
+                </Link>
               )}
               {isAdmin && (
-                <Link href="/admin" onClick={() => setMobileOpen(false)} className="text-amber-700">
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-amber-700"
+                >
                   Admin Panel
                 </Link>
               )}
               <div className="h-px bg-neutral-100" />
               {!isAuthenticated ? (
                 <>
-                  <Link href="/login" onClick={() => setMobileOpen(false)}>Login</Link>
-                  <Link href="/signup" onClick={() => setMobileOpen(false)}>Sign up</Link>
+                  <Link href="/login" onClick={() => setMobileOpen(false)}>
+                    Login
+                  </Link>
+                  <Link href="/signup" onClick={() => setMobileOpen(false)}>
+                    Sign up
+                  </Link>
                 </>
               ) : (
-                <button onClick={handleLogout} className="text-left text-red-600">
+                <button
+                  onClick={handleLogout}
+                  className="text-left text-red-600"
+                >
                   Logout
                 </button>
               )}
@@ -189,7 +221,13 @@ export default function Navbar() {
         )}
       </nav>
 
-      {cartOpen && <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} isAuthenticated={isAuthenticated} />}
+      {cartOpen && (
+        <CartDrawer
+          open={cartOpen}
+          onClose={() => setCartOpen(false)}
+          isAuthenticated={isAuthenticated}
+        />
+      )}
     </>
   );
 }

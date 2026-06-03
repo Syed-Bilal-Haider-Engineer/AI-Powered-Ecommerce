@@ -60,9 +60,7 @@ export const loginController = async (req: Request, res: Response) => {
     });
   }
 
-  const { email, password } = validationResult.data;
-
-  const user = await authenticateUser(email, password);
+  const user = await authenticateUser(req.body.email, req.body.password);
 
   if (!user) {
     return res.status(HTTPSTATUS.UNAUTHORIZED).json({

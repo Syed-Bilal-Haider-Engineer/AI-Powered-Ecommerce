@@ -6,6 +6,7 @@ import Link from "next/link";
 import Card from "./../src/shared/ui/Card";
 import { useProducts } from "@/src/features/products/queries/product.queries";
 import Loading from "@/src/shared/ui/Loading";
+import { ShoppingBag } from "lucide-react";
 
 export default function HomePage() {
   const { data: products, isLoading } = useProducts();
@@ -39,18 +40,33 @@ export default function HomePage() {
 
           {/* Grid */}
           <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {products?.map((product) => (
-              <Link key={product.id} href={`/products/${product.id}`}>
-                <Card
-                  id={product.id}
-                  name={product.name}
-                  description={product.description}
-                  price={product.price}
-                  stock={product.stock}
-                  image_url={product.image_url}
-                />
-              </Link>
-            ))}
+            {products && products?.length > 0 ? (
+              products?.map((product) => (
+                <Link key={product.id} href={`/products/${product.id}`}>
+                  <Card
+                    id={product.id}
+                    name={product.name}
+                    description={product.description}
+                    price={product.price}
+                    stock={product.stock}
+                    image_url={product.image_url}
+                  />
+                </Link>
+              ))
+            ) : (
+              <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
+                <div className="mb-4 rounded-full bg-gray-100 p-4">
+                  <ShoppingBag />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-800">
+                  Products Coming Soon
+                </h3>
+                <p className="mt-2 max-w-md text-sm text-gray-500">
+                  We're preparing  amazing products for you. Please check
+                  back later.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </section>

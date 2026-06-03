@@ -103,15 +103,17 @@ export default function AdminProductsPage() {
           </Button>
         </div>
 
-        <SearchBar
+       {products?.length > 0 && (
+         <SearchBar
           value={search}
           onChange={setSearch}
           placeholder="Search products…"
           isDebouncing={isDebouncing}
           actions={viewToggle}
         />
+       ) }
 
-        {products.length > 0 ? (
+        {products?.length > 0 ? (
           <>
             {/* 1. VIRTUALIZED TABLE VIEW */}
             {view === "table" && (

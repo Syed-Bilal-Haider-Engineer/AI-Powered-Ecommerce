@@ -36,7 +36,7 @@ export default function ProductPage() {
         </div>
 
         {/* Search Bar Section */}
-        <div className="mb-10">
+        { products.length > 0 && <div className="mb-10">
           <SearchBar
             value={search}
             onChange={setSearch}
@@ -44,7 +44,7 @@ export default function ProductPage() {
             isDebouncing={isDebouncing}
             className="rounded-[28px] p-5"
           />
-        </div>
+        </div> }
 
         {/* Virtuoso Grid List Rendering */}
         {products.length > 0 ? (

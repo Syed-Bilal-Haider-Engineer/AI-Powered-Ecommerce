@@ -13,7 +13,10 @@ export const useLogin = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: authService.login,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["current-user"] }),
+    onSuccess: (data) => {
+      console.log("Login successful, invalidating current-user query...");
+     return queryClient.invalidateQueries({ queryKey: ["current-user"] })
+    },
   });
 };
 

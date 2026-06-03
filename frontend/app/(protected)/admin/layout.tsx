@@ -8,8 +8,6 @@ import {
 } from 'lucide-react';
 import { Sidebar } from './_widgets/Sidebar';
 
-
-
 export default function AdminLayout({
   children,
 }: {
@@ -31,13 +29,13 @@ export default function AdminLayout({
 
   if (!mounted) return null;
 
-  const sidebarWidth = collapsed ? 'w-[72px]' : 'w-[240px]';
+  const sidebarWidth = collapsed ? 'w-[110px]' : 'w-[240px]';
 
   return (
     <div className="flex min-h-screen bg-white text-white">
       <aside
-        className={`relative hidden border-r border-b-cyan-100 bg-white transition-all duration-300 lg:flex lg:flex-col ${sidebarWidth}`}
-      >
+        className={`relative hidden border-r border-b-cyan-100 bg-white overflow-hidden
+           transition-all duration-300 lg:flex lg:flex-col ${sidebarWidth}`}>
         <Sidebar collapsed={collapsed}/>
         <button
           onClick={() => setCollapsed(!collapsed)}
@@ -57,7 +55,7 @@ export default function AdminLayout({
             onClick={() => setMobileOpen(false)}
           />
 
-          <aside className="relative flex h-full w-72 flex-col border-b-cyan-100 bg-white-900">
+          <aside className="relative flex h-full w-80 flex-col border-b-cyan-100 bg-white-900 overflow-hidden">
             <Sidebar collapsed={collapsed} />
           </aside>
         </div>
@@ -67,7 +65,7 @@ export default function AdminLayout({
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-400 transition  hover:text-white lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-400 transition  lg:hidden"
             >
               <Menu size={20} />
             </button>
