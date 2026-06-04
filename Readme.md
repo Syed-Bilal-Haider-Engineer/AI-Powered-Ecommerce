@@ -16,7 +16,7 @@ A full-stack e-commerce web application built with **Next.js** (frontend) and **
   - [Running with Docker (Database & Redis only)](#running-with-docker-database--redis-only)
 - [Environment Variables](#environment-variables)
   - [Backend `.env`](#backend-env)
-  - [Frontend `.env.local`](#frontend-envlocal)
+  - [Frontend `.env.local`](#frontend-env)
 - [Database Migrations](#database-migrations)
 - [Available Scripts](#available-scripts)
 - [API Reference](#api-reference)
