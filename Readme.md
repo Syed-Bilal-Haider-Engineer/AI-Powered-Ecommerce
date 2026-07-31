@@ -1,4 +1,4 @@
-# WebShop — Fullstack E-Commerce Application
+# WebShop —  E-Commerce Application
 
 A full-stack e-commerce web application built with **Next.js** (frontend) and **Node.js + Express** (backend), featuring product management, user authentication, order processing, and Stripe payments.
 
