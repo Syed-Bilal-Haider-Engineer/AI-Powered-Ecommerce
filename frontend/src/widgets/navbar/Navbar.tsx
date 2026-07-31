@@ -35,6 +35,7 @@ export default function Navbar() {
 
   const isAuthenticated = !!user;
   const isAdmin = user?.role?.toUpperCase() === "ADMIN";
+  const cartItemCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   const handleLogout = async () => {
     try {
@@ -42,7 +43,7 @@ export default function Navbar() {
       setUserMenuOpen(false);
       router.push("/login");
     } catch {
-      console.log("Logout failed");
+      router.push("/login");
     }
   };
 
@@ -129,7 +130,7 @@ export default function Navbar() {
                       onClick={() => setUserMenuOpen(false)}
                       className="block px-4 py-3 text-sm font-medium transition hover:bg-neutral-50"
                     >
-                      Login
+                      Sign IN
                     </Link>
                     <Link
                       href="/signup"
@@ -152,19 +153,18 @@ export default function Navbar() {
               </button>
             )}
 
-           {user ? (
-             <button
+            <button
               onClick={() => setCartOpen(true)}
               className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 transition hover:bg-neutral-200"
+              aria-label="Open shopping cart"
             >
               <ShoppingCart size={18} />
-              {cart.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-600 text-[10px] font-bold text-white">
-                  {cart.length}
+              {cartItemCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
+                  {cartItemCount}
                 </span>
               )}
             </button>
-           ): ""}
 
             <button
               onClick={() => setMobileOpen((p) => !p)}

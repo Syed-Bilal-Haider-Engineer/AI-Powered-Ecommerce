@@ -1,8 +1,10 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import type { Product } from "../../@types/product";
+import Image from 'next/image';
+import type { Product } from '../../@types/product';
 import AddToCartButton from './AddtoCartButton';
+
+const fallbackImage = 'https://images.unsplash.com/photo-1517705008128-361805f42e86';
 
 export default function Card({
   id,
@@ -10,18 +12,18 @@ export default function Card({
   description,
   price,
   stock,
-  image_url = "https://images.unsplash.com/photo-1517705008128-361805f42e86",
+  image_url = fallbackImage,
   compact = false,
 }: Product) {
   return (
     <div
       className={`group overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl ${
-        compact ? "max-w-sm" : ""
+        compact ? 'max-w-sm' : ''
       }`}
     >
       <div className="relative">
         <Image
-          src={image_url}
+          src={image_url || fallbackImage}
           alt={name}
           width={500}
           height={600}
@@ -30,7 +32,7 @@ export default function Card({
 
         <div className="absolute left-4 top-4">
           <span className="rounded-full bg-black px-3 py-1 text-xs font-semibold text-white">
-            Stock: {stock}
+            {stock > 0 ? `Stock: ${stock}` : 'Out of stock'}
           </span>
         </div>
       </div>
@@ -41,9 +43,9 @@ export default function Card({
           {description}
         </p>
 
-        <div className="mt-4 flex items-center justify-between">
-          <div className="text-lg font-bold text-neutral-900">€{price}</div>
-          <AddToCartButton product={{name, price,id, image_url}}/>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="text-lg font-bold text-neutral-900">€{Number(price).toFixed(2)}</div>
+          <AddToCartButton product={{ name, price, id, image_url, stock }} />
         </div>
       </div>
     </div>
