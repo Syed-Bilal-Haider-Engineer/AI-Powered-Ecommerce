@@ -1,31 +1,36 @@
-import { Pool } from 'pg';
+import { Pool, PoolConfig } from 'pg';
 import dotenv from 'dotenv';
-import { Request,Response } from 'express';
-import { NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { HTTPSTATUS } from './../config/http.config.js';
 import { connectRedis } from '../config/redis.config.js';
 
 dotenv.config();
 
-// Hardcoded connection parameters — not suitable for production
-// export const pool = new Pool({
-//   max: 20,
-//   idleTimeoutMillis: 30000,
-//   connectionTimeoutMillis: 2000,
-//   host: process.env.DB_HOST,
-//   port: Number(process.env.DB_PORT),
-//   user: process.env.DB_USER,
-//   password: process.env.DB_PASSWORD,
-//   database: process.env.DB_NAME,
-// });
+const isProduction = process.env.NODE_ENV === 'production';
 
-// ✅ Uses DATABASE_URL — works with Neon
-export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production'
-    ? { rejectUnauthorized: false }
-    : false,
-});
+const databaseConfig: PoolConfig = process.env.DATABASE_URL
+  ? {
+      connectionString: process.env.DATABASE_URL,
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+      ...(isProduction ? { ssl: { rejectUnauthorized: false } } : {}),
+    }
+  : {
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT || 5432),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+    };
+
+export const pool = new Pool(databaseConfig);
+
+let databaseChecked = false;
+let redisStarted = false;
 
 export const ensureDatabaseConnection = async (
   _req: Request,
@@ -33,15 +38,22 @@ export const ensureDatabaseConnection = async (
   next: NextFunction,
 ) => {
   try {
-    const result = await pool.query('SELECT NOW()');
-    console.log('DB Connected successfully at:', result.rows[0].now);
-    connectRedis();
-    next(); 
+    if (!databaseChecked) {
+      await pool.query('SELECT 1');
+      databaseChecked = true;
+    }
+
+    if (!redisStarted) {
+      redisStarted = true;
+      void connectRedis();
+    }
+
+    next();
   } catch (error) {
     console.error('DB Connection Failed:', error);
-    res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({ 
-      success: false, 
-      message: 'Database connection could not be established.', 
+    res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'Database connection could not be established.',
     });
   }
 };

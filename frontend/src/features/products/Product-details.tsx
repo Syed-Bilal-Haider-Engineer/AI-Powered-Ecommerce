@@ -113,7 +113,7 @@ export default function ProductDetailPage({
 
             <div className="mt-6 flex items-end gap-4">
               <span className="text-5xl font-bold text-neutral-900">
-                €{product.price}
+                €{Number(product.price).toFixed(2)}
               </span>
             </div>
 
@@ -164,9 +164,10 @@ export default function ProductDetailPage({
                   {/* ADD TO CART */}
                   <AddToCartButton
                     product={{
-                      id: product.id,
+                      id: String(product.id),
                       name: product.name,
                       price: Number(product.price),
+                      stock: product.stock,
                       image_url:
                         product.image_url ||
                         "https://images.unsplash.com/photo-1517705008128-361805f42e86",

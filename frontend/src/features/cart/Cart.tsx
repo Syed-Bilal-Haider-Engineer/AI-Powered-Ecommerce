@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { Minus, Plus, Trash2, X, ShoppingCart } from "lucide-react";
-import { useCart } from "../../context/cart-context";
-import Modal from "@/src/shared/ui/Modal";
+import Image from 'next/image';
+import Link from 'next/link';
+import { Minus, Plus, Trash2, X, ShoppingCart } from 'lucide-react';
+import { useCart } from '../../context/cart-context';
+import Modal from '@/src/shared/ui/Modal';
 
 type CartProps = {
   open: boolean;
@@ -14,6 +14,7 @@ type CartProps = {
 
 export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
   const { cart, removeFromCart, updateQty, totalPrice, clearCart } = useCart();
+  const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
     <Modal open={open} onClose={onClose} variant="drawer">
@@ -24,33 +25,41 @@ export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
               Your Cart
             </h2>
             <p className="mt-0.5 text-sm text-neutral-500">
-              {cart.length} items
+              {itemCount} item{itemCount === 1 ? '' : 's'}
             </p>
           </div>
           <button
             onClick={onClose}
             className="rounded-xl p-2 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900"
+            aria-label="Close cart"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          {cart?.length === 0 ? (
+          {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 pt-16 text-neutral-400">
               <ShoppingCart size={48} strokeWidth={1} />
               <p className="text-sm">Your cart is empty</p>
+              <Link
+                href="/products"
+                onClick={onClose}
+                className="rounded-xl bg-neutral-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-black"
+              >
+                Continue shopping
+              </Link>
             </div>
           ) : (
             <div className="space-y-6">
-              {cart?.map((item) => (
+              {cart.map((item) => (
                 <div
                   key={item.id}
                   className="flex gap-4 border-b border-neutral-100 pb-6"
                 >
                   <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-neutral-100">
                     <Image
-                      src={item?.image_url}
+                      src={item.image_url}
                       alt={item.name}
                       fill
                       className="object-cover"
@@ -65,6 +74,7 @@ export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
                       <button
                         onClick={() => removeFromCart(item.id)}
                         className="text-neutral-300 transition hover:text-red-500"
+                        aria-label={`Remove ${item.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -75,7 +85,8 @@ export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
                         <button
                           onClick={() => updateQty(item.id, item.qty - 1)}
                           disabled={item.qty <= 1}
-                          className="disabled:opacity-40 flex h-9 w-9 items-center justify-center text-neutral-500 transition hover:bg-neutral-50"
+                          className="flex h-9 w-9 items-center justify-center text-neutral-500 transition hover:bg-neutral-50 disabled:opacity-40"
+                          aria-label="Decrease quantity"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
@@ -83,12 +94,10 @@ export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
                           {item.qty}
                         </span>
                         <button
-                          onClick={() => {
-                            if (item.stock && item.qty >= item.stock) return;
-                            updateQty(item.id, item.qty + 1);
-                          }}
+                          onClick={() => updateQty(item.id, item.qty + 1)}
                           disabled={item.stock ? item.qty >= item.stock : false}
                           className="flex h-9 w-9 items-center justify-center text-neutral-500 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          aria-label="Increase quantity"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -122,13 +131,21 @@ export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
               </span>
             </div>
 
-            {isAuthenticated && (
+            {isAuthenticated ? (
               <Link
                 href="/checkout"
                 onClick={onClose}
                 className="mt-5 flex w-full items-center justify-center rounded-2xl bg-neutral-900 px-6 py-4 text-sm font-semibold text-white transition hover:bg-black"
               >
                 Proceed to Checkout
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                onClick={onClose}
+                className="mt-5 flex w-full items-center justify-center rounded-2xl bg-neutral-900 px-6 py-4 text-sm font-semibold text-white transition hover:bg-black"
+              >
+                Sign in to checkout
               </Link>
             )}
           </div>

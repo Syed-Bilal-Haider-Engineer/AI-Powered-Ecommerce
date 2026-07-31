@@ -5,12 +5,14 @@ import { HTTPSTATUS } from '../config/http.config.js';
 import { ErrorCodeEnum } from '../enums/error-code.enum.js';
 import { AuthenticatedRequest } from '../types/type.js';
 
-const verifyJwtToken = (token: string): AuthenticatedRequest => {
+type DecodedToken = {
+  userId: number;
+  role?: string;
+};
+
+const verifyJwtToken = (token: string): DecodedToken => {
   try {
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET as string,
-    ) as AuthenticatedRequest;
+    return jwt.verify(token, process.env.JWT_SECRET as string) as DecodedToken;
   } catch {
     throw new AppError(
       'Invalid token',
@@ -20,12 +22,25 @@ const verifyJwtToken = (token: string): AuthenticatedRequest => {
   }
 };
 
+const getTokenFromRequest = (req: AuthenticatedRequest) => {
+  const cookieToken = req.cookies?.token;
+  const authorization = req.headers.authorization;
+
+  if (cookieToken) return cookieToken;
+
+  if (authorization?.startsWith('Bearer ')) {
+    return authorization.slice('Bearer '.length).trim();
+  }
+
+  return null;
+};
+
 export const authMiddleware = (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
 ): void => {
-  const token = req.cookies.token;
+  const token = getTokenFromRequest(req);
 
   if (!token) {
     res.status(HTTPSTATUS.UNAUTHORIZED).json({
@@ -35,7 +50,6 @@ export const authMiddleware = (
   }
 
   const decoded = verifyJwtToken(token);
-   // @ts-ignore
   req.user = decoded;
   next();
 };

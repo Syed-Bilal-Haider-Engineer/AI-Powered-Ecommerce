@@ -30,7 +30,7 @@ export default function AdminProductsPage() {
   const {
     data: products = [],
     isLoading,
-    isDebouncing,
+    isSearching,
   } = useLiveProductsSearch(search);
 
   async function handleSave(formData: globalThis.FormData) {
@@ -103,15 +103,13 @@ export default function AdminProductsPage() {
           </Button>
         </div>
 
-       {products?.length > 0 && (
-         <SearchBar
+        <SearchBar
           value={search}
           onChange={setSearch}
           placeholder="Search products…"
-          isDebouncing={isDebouncing}
+          isDebouncing={isSearching}
           actions={viewToggle}
         />
-       ) }
 
         {products?.length > 0 ? (
           <>

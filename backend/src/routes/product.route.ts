@@ -1,5 +1,4 @@
 import { Router } from 'express';
-
 import {
   createProductController,
   getAllProductsController,
@@ -12,35 +11,35 @@ import { upload } from '../middlewares/multer.middleware.js';
 import { authorizeRole } from './../middlewares/role.middlleware.js';
 import { authMiddleware } from './../middlewares/auth.middleware.js';
 import { asyncHandler } from './../middlewares/asyncControllerType.middleware.js';
+
 const productRoutes = Router();
 
 productRoutes
   .route('/')
   .get(asyncHandler(getAllProductsController))
-  .post(authMiddleware, upload.single('image'), asyncHandler(createProductController));
+  .post(
+    authMiddleware,
+    authorizeRole(['admin']),
+    upload.single('image'),
+    asyncHandler(createProductController),
+  );
 
+// Backward-compatible explicit search route. New frontend uses GET /products?search=term.
 productRoutes.get('/search', asyncHandler(searchProducts));
 
-productRoutes.get(
-  "/:id",
-  asyncHandler(getProductByIdController)
-);
-
-productRoutes.put(
-  "/:id",
-  authMiddleware,
-    authorizeRole(["admin"]),
-  upload.single("image"),
-  asyncHandler(updateProductController)
-);
-
-productRoutes.delete(
-  "/:id",
-  authMiddleware,
-  authorizeRole(["admin"]),
-  asyncHandler(deleteProductController)
-);
-
-
+productRoutes
+  .route('/:id')
+  .get(asyncHandler(getProductByIdController))
+  .put(
+    authMiddleware,
+    authorizeRole(['admin']),
+    upload.single('image'),
+    asyncHandler(updateProductController),
+  )
+  .delete(
+    authMiddleware,
+    authorizeRole(['admin']),
+    asyncHandler(deleteProductController),
+  );
 
 export default productRoutes;

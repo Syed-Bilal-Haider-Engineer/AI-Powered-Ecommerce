@@ -5,14 +5,15 @@ import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { useCart } from "../../context/cart-context";
 import OrderSummary from "./OrderSummery";
 import { useCreatePaymentIntent } from "./hooks/useCreatePaymentIntent";
-import { useRouter } from 'next/navigation'
+import Link from "next/link";
+import { useRouter } from 'next/navigation';
 import { showSuccess } from "@/src/shared/ui/toast";
 
 export default function CheckoutPage() {
-  const router = useRouter()
+  const router = useRouter();
   const stripe = useStripe();
   const elements = useElements();
-  const { cart,  clearCart} = useCart();
+  const { cart, clearCart } = useCart();
 
   const { mutateAsync: createPaymentIntent } = useCreatePaymentIntent();
 
@@ -49,34 +50,41 @@ export default function CheckoutPage() {
 
       if (result.paymentIntent?.status === "succeeded") {
         showSuccess("Payment successful!");
-        clearCart()
+        clearCart();
         setSuccess(true);
-        router && router.push("/order")
-      
+        router.push("/order");
+
       }
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setError(err?.response?.data?.message || err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
-  if(cart?.length <= 0) {
+  if (cart.length <= 0) {
     return (
-    <>
-      <div>
-        Order summery is not found!
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-neutral-50 px-6 text-center">
+        <h1 className="text-2xl font-bold text-neutral-900">Your cart is empty</h1>
+        <p className="max-w-md text-sm text-neutral-500">
+          Add a product to your cart before starting checkout.
+        </p>
+        <Link
+          href="/products"
+          className="rounded-xl bg-neutral-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-black"
+        >
+          Continue shopping
+        </Link>
       </div>
-    </>
-    )
-  } 
+    );
+  }
 
   return (
     <div className="min-h-screen bg-neutral-50 px-6 py-12">
       <div className="mx-auto max-w-6xl">
         <h4 className="text-4xl font-bold mb-10">Checkout</h4>
         <div className="grid lg:grid-cols-2 gap-10">
-          { cart.length > 0 && <OrderSummary cart={cart} />}
+          {cart.length > 0 && <OrderSummary cart={cart} />}
           <div className="bg-white border rounded-3xl p-8 shadow-sm space-y-6">
             <div>
               <h2 className="text-lg font-semibold mb-3">

@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { HTTPSTATUS } from '../config/http.config.js';
-
 import {
   userSignUpValidator,
   userLoginValidator,
@@ -13,10 +12,36 @@ import {
 import { signJwtToken } from '../utils/jwt.js';
 import { AuthenticatedRequest } from '../types/type.js';
 
-const COOKIE_OPTIONS = {
+const getCookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+  path: '/',
+});
+
+const publicUser = (user: any) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+});
+
+const issueAuthResponse = (res: Response, user: any, status = HTTPSTATUS.OK) => {
+  const { token } = signJwtToken({
+    userId: Number(user.id),
+    role: user.role,
+  });
+
+  res.cookie('token', token, {
+    ...getCookieOptions(),
+    maxAge: 24 * 60 * 60 * 1000,
+  });
+
+  return res.status(status).json({
+    message: status === HTTPSTATUS.CREATED ? 'User created successfully' : 'Login successful',
+    user: publicUser(user),
+    accessToken: token,
+  });
 };
 
 export const signupController = async (req: Request, res: Response) => {
@@ -29,7 +54,6 @@ export const signupController = async (req: Request, res: Response) => {
   }
 
   const { name, email, password, role } = validationResult.data;
-
   const existingUser = await checkIsExistingUserService(email);
 
   if (existingUser) {
@@ -39,16 +63,7 @@ export const signupController = async (req: Request, res: Response) => {
   }
 
   const newUser = await createUserService(name, email, password, role);
-
-  return res.status(HTTPSTATUS.CREATED).json({
-    message: 'User created successfully',
-    user: {
-      id: newUser.id,
-      name: newUser.name,
-      email: newUser.email,
-      role: newUser.role,
-    },
-  });
+  return issueAuthResponse(res, newUser, HTTPSTATUS.CREATED);
 };
 
 export const loginController = async (req: Request, res: Response) => {
@@ -68,35 +83,15 @@ export const loginController = async (req: Request, res: Response) => {
     });
   }
 
-  const { token } = signJwtToken({
-    userId: user.id,
-    role: user.role,
-  });
-
-  res.cookie('token', token, {
-    ...COOKIE_OPTIONS,
-    maxAge: 24 * 60 * 60 * 1000,
-  });
-
-  return res.status(HTTPSTATUS.OK).json({
-    message: 'Login successful',
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    },
-  });
+  return issueAuthResponse(res, user);
 };
 
 export const logoutController = async (
   _req: AuthenticatedRequest,
-  res: Response
+  res: Response,
 ) => {
-     
-    res.clearCookie("token", COOKIE_OPTIONS);
-    return res.status(HTTPSTATUS.OK).json({
-      message: "Logout successful",
-    });
-
+  res.clearCookie('token', getCookieOptions());
+  return res.status(HTTPSTATUS.OK).json({
+    message: 'Logout successful',
+  });
 };

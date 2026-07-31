@@ -9,24 +9,23 @@ import cacheService from '../cache/cache.service.js';
 
 export const currentUserController = async (
   req: AuthenticatedRequest,
-  res: Response
+  res: Response,
 ) => {
-  const isExistUser = req.user as AuthenticatedRequest["user"] | undefined;
+  const authUser = req.user;
 
-  if (!isExistUser?.userId) {
+  if (!authUser?.userId) {
     return res.status(HTTPSTATUS.UNAUTHORIZED).json({
-      message: "Unauthorized",
+      message: 'Unauthorized',
     });
   }
 
-  const userId = isExistUser.userId;
+  const userId = Number(authUser.userId);
   const cacheKey = `user:${userId}`;
-
   const cachedUser = await cacheService.get(cacheKey);
 
   if (cachedUser) {
     return res.status(HTTPSTATUS.OK).json({
-      source: "cache",
+      source: 'cache',
       user: cachedUser,
     });
   }
@@ -35,20 +34,21 @@ export const currentUserController = async (
 
   if (!user) {
     return res.status(HTTPSTATUS.NOT_FOUND).json({
-      message: "User not found",
+      message: 'User not found',
     });
   }
 
   await cacheService.set(cacheKey, user, 60 * 60 * 30);
 
   return res.status(HTTPSTATUS.OK).json({
+    source: 'db',
     user,
   });
 };
 
 export const fetchAllUsersController = async (_req: Request, res: Response) => {
-  const allUser = await fetchAllUsersService();
+  const users = await fetchAllUsersService();
   return res.status(HTTPSTATUS.OK).json({
-    allUser,
+    users,
   });
 };

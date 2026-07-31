@@ -1,20 +1,23 @@
-import { useMemo } from "react";
+import { useMemo } from 'react';
 import {
   useProducts,
   useSearchProducts,
-} from "../features/products/queries/product.queries";
-
-import { useDebouncedValue } from "./useDebouncedValue";
+} from '../features/products/queries/product.queries';
+import { useDebouncedValue } from './useDebouncedValue';
 
 export function useLiveProductsSearch(search: string) {
-  const { debounced, loading: isDebouncing } = useDebouncedValue(search, 2000);
+  const { debounced, loading: isDebouncing } = useDebouncedValue(search, 400);
+  const normalizedSearch = debounced.trim();
 
   const { data: allProducts = [], isLoading: isLoadingAll } = useProducts();
-  const isSearchMode = useMemo(() => debounced.trim().length > 0, [debounced]);
+  const isSearchMode = useMemo(() => normalizedSearch.length > 0, [normalizedSearch]);
 
-  const { data: searchedProducts = [], isLoading: isLoadingSearch } =
-    useSearchProducts(debounced, isSearchMode);
-    
+  const {
+    data: searchedProducts = [],
+    isLoading: isLoadingSearch,
+    isFetching: isFetchingSearch,
+  } = useSearchProducts(normalizedSearch, isSearchMode);
+
   const displayedProducts = useMemo(() => {
     return isSearchMode ? searchedProducts : allProducts;
   }, [isSearchMode, searchedProducts, allProducts]);
@@ -22,7 +25,8 @@ export function useLiveProductsSearch(search: string) {
   return {
     data: displayedProducts,
     isLoading: isSearchMode ? isLoadingSearch : isLoadingAll,
-
+    isSearching: isSearchMode && (isDebouncing || isFetchingSearch),
+    isSearchMode,
     isDebouncing,
   };
 }

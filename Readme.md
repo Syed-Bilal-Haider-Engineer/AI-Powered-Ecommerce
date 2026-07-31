@@ -365,7 +365,7 @@ Base URL (production): `https://firefleeb-webshop-production.up.railway.app`
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
 | POST | `/api/auth/register` | Register a new user | Public (rate limited) |
-| POST | `/api/auth/login` | Login and receive JWT cookie | Public (rate limited) |
+| POST | `/api/auth/login` | Login and receive JWT token/cookie | Public (rate limited) |
 | POST | `/api/auth/logout` | Logout and clear cookie | Public |
 
 ---
@@ -375,39 +375,39 @@ Base URL (production): `https://firefleeb-webshop-production.up.railway.app`
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
 | GET | `/api/products` | Get all products | Public |
-| POST | `/api/products` | Create a product with image upload | Auth required |
-| GET | `/api/products/search` | Full-text product search | Public |
-| GET | `/api/products/:id` | Get single product by ID | Public |
-| PUT | `/api/products/:id` | Update product with image upload | Admin only |
+| GET | `/api/products?search=chair` | Filter/search products collection | Public |
+| POST | `/api/products` | Create a product with image upload | Admin only |
+| GET | `/api/products/:id` | Get single product by unique ID | Public |
+| PUT | `/api/products/:id` | Replace/update product state with image upload | Admin only |
 | DELETE | `/api/products/:id` | Delete product | Admin only |
 
 ---
 
-### Orders — `/api/order`
+### Orders — `/api/orders`
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| POST | `/api/order/createOrder` | Create order + Stripe payment intent | Auth required |
-| GET | `/api/order/getAllOrder` | Get all orders | Auth required |
-| GET | `/api/order/getOrderById` | Get order by ID | Auth required |
-| GET | `/api/order/getcurrentUserOrder` | Get current user's orders | Auth required |
+| POST | `/api/orders` | Create an order and Stripe payment intent | Auth required |
+| GET | `/api/orders` | Get all orders | Admin only |
+| GET | `/api/orders/me` | Get current user's orders | Auth required |
+| GET | `/api/orders/:id` | Get order by unique ID | Auth required |
 
 ---
 
-### Users — `/api/user`
+### Users — `/api/users`
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| GET | `/api/user/fetchAllusers` | Get all users | Auth required |
-| GET | `/api/user/current-user` | Get current logged-in user | Auth required |
+| GET | `/api/users` | Get all users | Admin only |
+| GET | `/api/users/me` | Get current authenticated user | Auth required |
 
 ---
 
-### Webhook — `/api/webhook`
+### Webhook — `/api/webhooks/stripe`
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| POST | `/api/webhook` | Stripe webhook handler | Stripe signature |
+| POST | `/api/webhooks/stripe` | Stripe webhook handler | Stripe signature |
 
 The webhook listens for `payment_intent.succeeded` events and:
 - Updates the order status to `paid`
@@ -429,6 +429,7 @@ The webhook listens for `payment_intent.succeeded` events and:
 Required Railway variables:
 ```
 BASE_PATH
+PORT
 FRONTEND_ORIGIN
 NODE_ENV
 DATABASE_URL
@@ -468,16 +469,16 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_key
 
 ## Features
 
-- User registration and login with JWT stored in HTTP-only cookies
+- User registration and login with JWT token plus HTTP-only cookie fallback
 - Role-based access control (admin / user)
 - Admin dashboard for product and order management
-- Product listing with full-text search (PostgreSQL `tsvector` + GIN index)
+- Product listing with robust search (PostgreSQL `tsvector` + GIN index + `ILIKE` fallback)
 - Automatic `updated_at` timestamps via PostgreSQL triggers
 - Image upload and storage via Cloudinary (memory storage with Multer)
 - Shopping cart and checkout flow
 - Stripe payment integration with webhook for payment confirmation
 - Automatic stock decrement on successful payment
-- Redis caching for product queries
+- Redis caching for product queries with safe fallback if Redis is unavailable
 - Rate limiting on auth routes
 - Security headers via Helmet
 - CORS with strict origin allowlist

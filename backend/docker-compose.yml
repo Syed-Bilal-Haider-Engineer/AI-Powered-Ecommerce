@@ -1,10 +1,20 @@
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  db:
+    image: postgres:16-alpine
     ports:
-      - "8000:5000"
-    env_file:
-      - .env
-    restart: on-failure
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+
+volumes:
+  pgdata:

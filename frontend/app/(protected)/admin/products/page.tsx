@@ -1,10 +1,14 @@
+'use client';
 
-'use client'
-import Product from '@/src/features/admin/products/Product'
+import ProtectedRoute from '@/src/component/ProtectedRoute';
+import Product from '@/src/features/admin/products/Product';
+
 function Page() {
   return (
-   <Product/>
-  )
+    <ProtectedRoute allowedRoles={['ADMIN']}>
+      <Product />
+    </ProtectedRoute>
+  );
 }
 
-export default Page
+export default Page;
