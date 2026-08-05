@@ -4,6 +4,7 @@ import Providers from "./_providers/QueryProvider";
 import { CartProvider } from "./../src/context/cart-context";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer, Bounce } from "react-toastify";
+import { ChatWidget } from "@/src/features/chatbot/ChatWidget";
 
 export default function RootLayout({
   children,
@@ -17,6 +18,7 @@ export default function RootLayout({
           <CartProvider>
             <LayoutWrapper>{children}</LayoutWrapper>
           </CartProvider>
+          <ChatWidget/>
         </Providers>
         <div id="portal-root" />
         <ToastContainer
