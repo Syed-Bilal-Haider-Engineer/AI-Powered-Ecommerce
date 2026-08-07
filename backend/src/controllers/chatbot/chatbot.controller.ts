@@ -1,0 +1,36 @@
+import { Request, Response } from "express";
+import ai from "../../config/ai.config.js";
+import { HTTPSTATUS } from "../../config/http.config.js";
+
+const chatbotController = async (req:Request, res:Response) => {
+  try {
+    const { message } = req.body;
+
+    if (!message) {
+      return res.status(HTTPSTATUS.BAD_REQUEST).json({
+        success: false,
+        message: "Message is required",
+      });
+    }
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: message,
+    });
+  console.info("response", response);
+    return res.status(HTTPSTATUS.OK).json({
+      success: true,
+      response: response.text,
+    });
+
+  } catch (error:any) {
+    console.error(error);
+
+    return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export default chatbotController;

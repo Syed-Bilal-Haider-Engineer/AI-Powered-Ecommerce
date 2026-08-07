@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type { ChatMessage } from "../frontend/src/features/chatbot/types";
+import type { ChatMessage } from "./types";
 
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
