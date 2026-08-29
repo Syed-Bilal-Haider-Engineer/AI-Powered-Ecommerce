@@ -12,9 +12,7 @@ export const signJwtToken = (payload: JwtPayload): { token: string } => {
     throw new Error('JWT_SECRET is not defined');
   }
 
-  const options: jwt.SignOptions = {
-    expiresIn: (process.env.JWT_EXPIRES_IN || '1d') as jwt.SignOptions['expiresIn'],
-  };
+  const expiresIn = process.env.JWT_EXPIRES_IN ?? '1d';
 
-  return { token: jwt.sign(payload, secret, options) };
+  return { token: jwt.sign(payload, secret, { expiresIn: expiresIn as jwt.SignOptions['expiresIn'] & string }) };
 };

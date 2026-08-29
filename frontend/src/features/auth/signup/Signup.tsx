@@ -8,6 +8,7 @@ import Button from "@/src/shared/ui/Button";
 import FormError from "@/src/shared/ui/FormError";
 import { useSignup } from "../queries/auth.queries";
 import { showSuccess } from "@/src/shared/ui/toast";
+import { getRedirectPath } from "@/src/hooks/useAuthRedirect";
 
 export default function Signup() {
   const router = useRouter();
@@ -42,8 +43,7 @@ export default function Signup() {
         password: form.password,
       });
       showSuccess("Account created successfully!");
-      router.push("/");
-
+      router.replace(getRedirectPath("/"));
     } catch (err: any) {
       setError(err?.response?.data?.message || "Something went wrong.");
     }

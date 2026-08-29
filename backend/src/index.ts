@@ -74,6 +74,15 @@ app.get('/health', (_req: Request, res: Response) => {
   });
 });
 
+app.get(`${BASE_PATH}/health`, (_req: Request, res: Response) => {
+  res.status(200).json({
+    status: 'healthy',
+    uptime: process.uptime(),
+    timestamp: Date.now(),
+    environment: process.env.NODE_ENV || 'development',
+  });
+});
+
 app.use(`${BASE_PATH}/auth`, ensureDatabaseConnection, authRoutes);
 app.use(`${BASE_PATH}/products`, ensureDatabaseConnection, productRoutes);
 app.use(`${BASE_PATH}/orders`, ensureDatabaseConnection, authMiddleware, orderRoutes);

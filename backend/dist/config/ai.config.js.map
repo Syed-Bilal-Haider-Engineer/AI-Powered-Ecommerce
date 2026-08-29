@@ -1,0 +1,1 @@
+{"version":3,"file":"ai.config.js","sourceRoot":"","sources":["../../src/config/ai.config.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,WAAW,EAAE,MAAM,eAAe,CAAC;AAE5C,MAAM,MAAM,GAAG,OAAO,CAAC,GAAG,CAAC,cAAc,CAAC;AAE1C,MAAM,EAAE,GAAG,MAAM;IACf,CAAC,CAAC,IAAI,WAAW,CAAC,EAAE,MAAM,EAAE,CAAC;IAC7B,CAAC,CAAC,IAAI,CAAC;AAET,eAAe,EAAE,CAAC"}

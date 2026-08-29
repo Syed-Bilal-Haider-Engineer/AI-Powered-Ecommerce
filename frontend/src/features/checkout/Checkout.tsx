@@ -19,7 +19,6 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
 
   const handlePay = async () => {
     if (!stripe || !elements) {
@@ -29,7 +28,6 @@ export default function CheckoutPage() {
 
     setLoading(true);
     setError(null);
-    setSuccess(false);
 
     try {
       const { clientSecret } = await createPaymentIntent(cart);
@@ -50,10 +48,9 @@ export default function CheckoutPage() {
 
       if (result.paymentIntent?.status === "succeeded") {
         showSuccess("Payment successful!");
+        router.replace("/order");
         clearCart();
-        setSuccess(true);
-        router.push("/order");
-
+        return;
       }
     } catch (err: any) {
       setError(err?.response?.data?.message || err.message || "Something went wrong");
@@ -121,12 +118,6 @@ export default function CheckoutPage() {
 
             {error && (
               <p className="text-red-500 text-sm">{error}</p>
-            )}
-
-            {success && (
-              <p className="text-green-600 text-sm">
-                Payment successful 🎉
-              </p>
             )}
           </div>
         </div>

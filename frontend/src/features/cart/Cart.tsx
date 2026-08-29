@@ -4,16 +4,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, X, ShoppingCart } from 'lucide-react';
 import { useCart } from '../../context/cart-context';
+import { useAuthState } from '@/src/hooks/useAuthState';
 import Modal from '@/src/shared/ui/Modal';
 
 type CartProps = {
   open: boolean;
   onClose: () => void;
-  isAuthenticated: boolean;
 };
 
-export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
+export default function Cart({ open, onClose }: CartProps) {
   const { cart, removeFromCart, updateQty, totalPrice, clearCart } = useCart();
+  const { status } = useAuthState();
+  const isAuthenticated = status === 'authenticated';
   const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -141,7 +143,7 @@ export default function Cart({ open, onClose, isAuthenticated }: CartProps) {
               </Link>
             ) : (
               <Link
-                href="/login"
+                href="/login?redirect=/checkout"
                 onClick={onClose}
                 className="mt-5 flex w-full items-center justify-center rounded-2xl bg-neutral-900 px-6 py-4 text-sm font-semibold text-white transition hover:bg-black"
               >

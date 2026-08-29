@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useCurrentUser } from '@/src/features/auth/queries/auth.queries';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuthState } from '@/src/hooks/useAuthState';
 import Loading from '../shared/ui/Loading';
 
 interface ProtectedRouteProps {
@@ -12,28 +12,33 @@ interface ProtectedRouteProps {
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const router = useRouter();
-  const { data: user, isLoading } = useCurrentUser();
-  const isAuthenticated = !!user;
+  const pathname = usePathname();
+  const { status, user } = useAuthState();
+
   const userRole = user?.role?.toUpperCase() as 'USER' | 'ADMIN' | undefined;
-  const isAuthorized = !allowedRoles || (userRole && allowedRoles.includes(userRole));
+  const isAuthorized =
+    !allowedRoles || (userRole && allowedRoles.includes(userRole));
 
   useEffect(() => {
-    if (isLoading) return;
+    if (status === 'loading') return;
 
-    if (!isAuthenticated) {
-      router.replace('/login');
-    } else if (!isAuthorized) {
+    if (status === 'unauthenticated') {
+      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+      return;
+    }
+
+    if (status === 'authenticated' && !isAuthorized) {
       router.replace('/unauthorized');
     }
-  }, [isAuthenticated, isAuthorized, isLoading, router]);
+  }, [status, isAuthorized, pathname, router]);
 
-  if (isLoading) {
-    return <Loading text="Verifying permissions..." />;
+  if (status === 'loading') {
+    return <Loading text="Verifying permissions..." fullScreen />;
   }
 
-  if (isAuthenticated && isAuthorized) {
+  if (status === 'authenticated' && isAuthorized) {
     return <>{children}</>;
   }
 
-  return null;
+  return <Loading text="Redirecting..." fullScreen />;
 }

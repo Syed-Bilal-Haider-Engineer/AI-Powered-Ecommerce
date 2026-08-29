@@ -14,7 +14,8 @@ export default function Card({
   stock,
   image_url = fallbackImage,
   compact = false,
-}: Product) {
+  showAddToCart = true,
+}: Product & { compact?: boolean; showAddToCart?: boolean }) {
   return (
     <div
       className={`group overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl ${
@@ -45,7 +46,9 @@ export default function Card({
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <div className="text-lg font-bold text-neutral-900">€{Number(price).toFixed(2)}</div>
-          <AddToCartButton product={{ name, price, id, image_url, stock }} />
+          {showAddToCart && (
+            <AddToCartButton product={{ name, price, id, image_url, stock }} />
+          )}
         </div>
       </div>
     </div>

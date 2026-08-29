@@ -8,6 +8,7 @@ import Button from "@/src/shared/ui/Button";
 import FormError from "@/src/shared/ui/FormError";
 import { useLogin } from "../queries/auth.queries";
 import { showError, showSuccess } from "@/src/shared/ui/toast";
+import { getRedirectPath } from "@/src/hooks/useAuthRedirect";
 
 export default function Login() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function Login() {
     try {
       await loginMutation.mutateAsync({ email: form.email, password: form.password });
       showSuccess("Login successful!");
-      router.push("/");
+      router.replace(getRedirectPath("/"));
     } catch (err: any) {
       setError(err?.response?.data?.message || "Invalid credentials.");
       showError(err?.response?.data?.message ?? "Invalid credentials.");
@@ -82,8 +83,8 @@ export default function Login() {
         </p>
 
         <div className="mt-6 rounded-xl bg-neutral-50 p-4 text-xs text-neutral-500">
-          <span className="font-semibold text-neutral-700">Demo: </span>
-          admin@webshop.com / admin
+          <span className="font-semibold text-neutral-700">Demo admin: </span>
+          admin@example.com / Admin123!
         </div>
       </form>
     </div>

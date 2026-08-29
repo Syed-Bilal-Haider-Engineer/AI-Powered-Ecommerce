@@ -4,9 +4,28 @@ import Link from "next/link";
 import { Headphones, ShieldCheck, Truck } from "lucide-react";
 
 const FOOTER_SECTIONS = [
-  { title: "Shop", links: ["All Products", "New Arrivals", "Bestsellers", "Sale"] },
-  { title: "Company", links: ["About Us", "Careers", "Press"] },
-  { title: "Support", links: ["Contact", "Shipping & Returns", "FAQ"] },
+  {
+    title: "Shop",
+    links: [
+      { label: "All Products", href: "/products" },
+      { label: "New Arrivals", href: "/products" },
+      { label: "Bestsellers", href: "/products" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/" },
+      { label: "Our Values", href: "/#values" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { label: "Contact", href: "mailto:support@webshop.example" },
+      { label: "FAQ", href: "/products" },
+    ],
+  },
 ];
 
 export default function Footer() {
@@ -30,12 +49,12 @@ export default function Footer() {
               </h3>
               <ul className="space-y-3">
                 {section.links.map((link) => (
-                  <li key={link}>
+                  <li key={link.label}>
                     <Link
-                      href="#"
+                      href={link.href}
                       className="text-sm transition hover:text-white"
                     >
-                      {link}
+                      {link.label}
                     </Link>
                   </li>
                 ))}

@@ -6,14 +6,13 @@ import Link from "next/link";
 import Card from "./../src/shared/ui/Card";
 import { useProducts } from "@/src/features/products/queries/product.queries";
 import Loading from "@/src/shared/ui/Loading";
+import ApiErrorState from "@/src/shared/ui/ApiErrorState";
 import { ShoppingBag } from "lucide-react";
+import { getErrorMessage } from "@/src/shared/lib/api/client";
 
 export default function HomePage() {
-  const { data: products, isLoading } = useProducts();
+  const { data: products, isLoading, isError, error, refetch, isFetching } = useProducts();
 
-  if (isLoading) {
-    return <Loading />;
-  }
   return (
     <main className="bg-[#fcfaf7] text-neutral-900">
       <HeroSection />
@@ -38,36 +37,46 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Grid */}
-          <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {products && products?.length > 0 ? (
-              products?.map((product) => (
-                <Link key={product.id} href={`/products/${product.id}`}>
-                  <Card
-                    id={product.id}
-                    name={product.name}
-                    description={product.description}
-                    price={product.price}
-                    stock={product.stock}
-                    image_url={product.image_url}
-                  />
-                </Link>
-              ))
-            ) : (
-              <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
-                <div className="mb-4 rounded-full bg-gray-100 p-4">
-                  <ShoppingBag />
+          {isLoading ? (
+            <Loading text="Loading featured products..." />
+          ) : isError ? (
+            <ApiErrorState
+              title="Could not load featured products"
+              message={getErrorMessage(error, 'Unable to reach the product API.')}
+              onRetry={() => void refetch()}
+              isRetrying={isFetching}
+            />
+          ) : (
+            <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+              {products && products.length > 0 ? (
+                products.slice(0, 3).map((product) => (
+                  <Link key={product.id} href={`/products/${product.id}`} className="block">
+                    <Card
+                      id={product.id}
+                      name={product.name}
+                      description={product.description}
+                      price={product.price}
+                      stock={product.stock}
+                      image_url={product.image_url}
+                      showAddToCart={false}
+                    />
+                  </Link>
+                ))
+              ) : (
+                <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
+                  <div className="mb-4 rounded-full bg-gray-100 p-4">
+                    <ShoppingBag />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-800">
+                    Products Coming Soon
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm text-gray-500">
+                    We&apos;re preparing amazing products for you. Please check back later.
+                  </p>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-800">
-                  Products Coming Soon
-                </h3>
-                <p className="mt-2 max-w-md text-sm text-gray-500">
-                  We're preparing  amazing products for you. Please check
-                  back later.
-                </p>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

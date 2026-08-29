@@ -32,8 +32,9 @@ const streamUpload = (buffer: Buffer) => {
   });
 };
 
-const parsePositiveInteger = (value: string | undefined) => {
-  const parsed = Number(value);
+const parsePositiveInteger = (value: string | string[] | undefined) => {
+  const normalized = Array.isArray(value) ? value[0] : value;
+  const parsed = Number(normalized);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 };
 

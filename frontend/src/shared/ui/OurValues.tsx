@@ -9,7 +9,7 @@ const VALUES = [
 
 export default function OurValues() {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+    <section id="values" className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {VALUES.map(({ icon: Icon, title, desc }) => (
           <div

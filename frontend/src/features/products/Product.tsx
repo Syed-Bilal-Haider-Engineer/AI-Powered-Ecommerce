@@ -2,21 +2,34 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { VirtuosoGrid } from 'react-virtuoso';
 import Card from '../../shared/ui/Card';
 import SearchBar from '../../shared/ui/SearchBar';
 import Loading from '@/src/shared/ui/Loading';
+import ApiErrorState from '@/src/shared/ui/ApiErrorState';
 import { useLiveProductsSearch } from '@/src/hooks/useLiveSearch';
+import { getErrorMessage } from '@/src/shared/lib/api/client';
 
 export default function ProductPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const {
     data: products = [],
     isLoading,
     isSearching,
     isSearchMode,
+    isError,
+    error,
+    refetch,
+    isFetching,
   } = useLiveProductsSearch(search);
+
+  const handleRetry = () => {
+    void queryClient.invalidateQueries({ queryKey: ['products'] });
+    void refetch();
+  };
 
   return (
     <main className="min-h-screen bg-[#fcfaf7]">
@@ -53,6 +66,13 @@ export default function ProductPage() {
 
         {isLoading ? (
           <Loading text="Loading products..." />
+        ) : isError ? (
+          <ApiErrorState
+            title="Could not load products"
+            message={getErrorMessage(error, 'Unable to reach the product API.')}
+            onRetry={handleRetry}
+            isRetrying={isFetching}
+          />
         ) : products.length > 0 ? (
           <VirtuosoGrid
             useWindowScroll

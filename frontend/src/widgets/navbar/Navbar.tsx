@@ -4,7 +4,6 @@ import {
   ShoppingCart,
   Menu,
   User,
-  LogOut,
   LayoutDashboard,
   X,
 } from "lucide-react";
@@ -12,40 +11,26 @@ import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCart } from "../../context/cart-context";
-import {
-  useCurrentUser,
-  useLogout,
-} from "@/src/features/auth/queries/auth.queries";
-import { usePathname, useRouter } from "next/navigation";
+import { useAuthState } from "@/src/hooks/useAuthState";
+import { usePathname } from "next/navigation";
 
 const CartDrawer = dynamic(() => import("../../features/cart/Cart"), {
   ssr: false,
 });
+
 export default function Navbar() {
-  const router = useRouter();
   const path = usePathname();
- 
+
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  const { data: user, isLoading } = useCurrentUser();
+  const { status, user, isAdmin } = useAuthState();
   const { cart } = useCart();
-  const logoutMutation = useLogout();
 
-  const isAuthenticated = !!user;
-  const isAdmin = user?.role?.toUpperCase() === "ADMIN";
+  const isAuthenticated = status === 'authenticated';
+  const isLoading = status === 'loading';
   const cartItemCount = cart.reduce((sum, item) => sum + item.qty, 0);
-
-  const handleLogout = async () => {
-    try {
-      await logoutMutation.mutateAsync();
-      setUserMenuOpen(false);
-      router.push("/login");
-    } catch {
-      router.push("/login");
-    }
-  };
 
   if (isLoading) {
     return <nav className="h-16 bg-white/80 backdrop-blur-xl" />;
@@ -89,16 +74,28 @@ export default function Navbar() {
               Shop
             </Link>
             {isAuthenticated && (
-              <Link
-                href="/order"
-                className={`transition ${
-                  isActive("/order")
-                    ? "text-amber-600 font-semibold"
-                    : "text-neutral-700 hover:text-neutral-900"
-                }`}
-              >
-                Orders
-              </Link>
+              <>
+                <Link
+                  href="/order"
+                  className={`transition ${
+                    isActive("/order")
+                      ? "text-amber-600 font-semibold"
+                      : "text-neutral-700 hover:text-neutral-900"
+                  }`}
+                >
+                  Orders
+                </Link>
+                <Link
+                  href="/profile"
+                  className={`transition ${
+                    isActive("/profile")
+                      ? "text-amber-600 font-semibold"
+                      : "text-neutral-700 hover:text-neutral-900"
+                  }`}
+                >
+                  Profile
+                </Link>
+              </>
             )}
           </div>
 
@@ -130,7 +127,7 @@ export default function Navbar() {
                       onClick={() => setUserMenuOpen(false)}
                       className="block px-4 py-3 text-sm font-medium transition hover:bg-neutral-50"
                     >
-                      Sign IN
+                      Sign in
                     </Link>
                     <Link
                       href="/signup"
@@ -143,14 +140,14 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <button
-                onClick={handleLogout}
-                disabled={logoutMutation.isPending}
-                className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+              <Link
+                href="/profile"
+                className="flex items-center gap-2 rounded-xl border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
               >
-                <LogOut size={16} />
-                {logoutMutation.isPending ? "..." : "Logout"}
-              </button>
+                <User size={16} />
+                <span className="hidden max-w-[120px] truncate sm:inline">{user?.name}</span>
+                <span className="sm:hidden">Profile</span>
+              </Link>
             )}
 
             <button
@@ -185,9 +182,14 @@ export default function Navbar() {
                 Shop
               </Link>
               {isAuthenticated && (
-                <Link href="/order" onClick={() => setMobileOpen(false)}>
-                  Orders
-                </Link>
+                <>
+                  <Link href="/order" onClick={() => setMobileOpen(false)}>
+                    Orders
+                  </Link>
+                  <Link href="/profile" onClick={() => setMobileOpen(false)}>
+                    Profile
+                  </Link>
+                </>
               )}
               {isAdmin && (
                 <Link
@@ -209,25 +211,16 @@ export default function Navbar() {
                   </Link>
                 </>
               ) : (
-                <button
-                  onClick={handleLogout}
-                  className="text-left text-red-600"
-                >
-                  Logout
-                </button>
+                <Link href="/profile" onClick={() => setMobileOpen(false)}>
+                  My profile
+                </Link>
               )}
             </div>
           </div>
         )}
       </nav>
 
-      {cartOpen && (
-        <CartDrawer
-          open={cartOpen}
-          onClose={() => setCartOpen(false)}
-          isAuthenticated={isAuthenticated}
-        />
-      )}
+      {cartOpen && <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />}
     </>
   );
 }

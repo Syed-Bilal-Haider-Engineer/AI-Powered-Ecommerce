@@ -1,4 +1,4 @@
-import { api, setAccessToken } from '../shared/lib/api/client';
+import { api, isUnauthorizedError, setAccessToken } from '../shared/lib/api/client';
 import { AuthResponse } from '../@types/auth';
 
 const persistTokenFromResponse = (data: AuthResponse) => {
@@ -23,5 +23,17 @@ export const authService = {
       return res.data;
     }),
 
-  currentUser: () => api.get<AuthResponse>('/users/me').then((res) => res.data),
+  currentUser: async (): Promise<AuthResponse> => {
+    try {
+      const res = await api.get<AuthResponse>('/users/me');
+      return res.data;
+    } catch (error) {
+      if (isUnauthorizedError(error)) {
+        setAccessToken(null);
+        return { user: null as AuthResponse['user'] };
+      }
+
+      throw error;
+    }
+  },
 };

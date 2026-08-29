@@ -7,6 +7,7 @@ export const useProducts = () => {
     queryKey: ['products'],
     queryFn: productService.getAll,
     select: (data) => data.products,
+    retry: 2,
   });
 };
 
@@ -26,5 +27,6 @@ export function useSearchProducts(search: string, enabled = true) {
     enabled: enabled && search.trim().length > 0,
     select: (data) => data.products,
     placeholderData: keepPreviousData,
+    retry: 1,
   });
 }

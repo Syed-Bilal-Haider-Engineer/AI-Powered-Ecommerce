@@ -1,34 +1,34 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCurrentUser } from "@/src/features/auth/queries/auth.queries";
+import { useAuthState } from "@/src/hooks/useAuthState";
+import { getRedirectPath } from "@/src/hooks/useAuthRedirect";
 import Loading from "@/src/shared/ui/Loading";
 
 const Login = dynamic(
   () => import("@/src/features/auth/login/Login"),
   {
-    loading: () => <Loading text="Loading login..." />,
+    loading: () => <Loading text="Loading login..." fullScreen />,
     ssr: false,
   }
 );
 
-export default function Page() {
+function LoginPageContent() {
   const router = useRouter();
-  const { data: user, isLoading } = useCurrentUser();
+  const { status, user } = useAuthState();
 
   useEffect(() => {
-    if (user) {
-      router.replace("/");
-    }
-  }, [user, router]);
+    if (status !== 'authenticated' || !user) return;
+    router.replace(getRedirectPath('/'));
+  }, [status, user, router]);
 
-  if (isLoading) {
-    return <Loading fullScreen />;
+  if (status === 'loading') {
+    return <Loading fullScreen text="Checking session..." />;
   }
 
-  if (user) {
+  if (status === 'authenticated') {
     return <Loading fullScreen text="Redirecting..." />;
   }
 
@@ -36,5 +36,13 @@ export default function Page() {
     <div className="h-screen">
       <Login />
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<Loading fullScreen text="Loading login..." />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

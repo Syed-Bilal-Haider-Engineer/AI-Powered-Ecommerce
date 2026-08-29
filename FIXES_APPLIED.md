@@ -110,13 +110,31 @@ ADMIN_NAME=Admin
 ## Test checklist before resubmission
 
 1. Open deployed frontend URL.
-2. Confirm product list loads.
-3. Search for `chair`, clear search, and confirm full product list returns.
-4. Add product to cart from overview page.
-5. Open product detail page and add product to cart.
-6. Open cart as guest and confirm items remain visible.
-7. Sign up or login.
-8. Confirm navbar changes to authenticated state.
-9. Checkout page opens from cart.
-10. Confirm backend `/health` endpoint returns healthy.
-11. Confirm frontend `NEXT_PUBLIC_API_URL` points to the deployed backend `/api` URL.
+2. Confirm the yellow API banner is **not** visible (backend healthy).
+3. Confirm product list loads.
+4. Search for `chair`, clear search, and confirm full product list returns.
+5. Add product to cart from overview page.
+6. Open product detail page and add product to cart.
+7. Open cart as guest and confirm items remain visible.
+8. Sign up or login with `admin@example.com` / `Admin123!`.
+9. Confirm navbar changes to authenticated state.
+10. Checkout page opens from cart.
+11. Confirm backend `/health` and `/api/health` return healthy.
+12. Confirm frontend `NEXT_PUBLIC_API_URL` points to the deployed backend `/api` URL.
+13. Redeploy **both** Vercel and Railway after pushing — a stale frontend or dead backend causes the exact failures reported in feedback.
+
+## Additional hardening (latest pass)
+
+- Removed hardcoded dead Railway URL fallback from the API client.
+- Added 15s request timeout so pages no longer spin forever when the API is down.
+- Added API status banner, retryable error states, and clearer empty/search UX.
+- Login demo credentials now match seeded admin (`admin@example.com` / `Admin123!`).
+- Guest `/users/me` 401 no longer breaks navbar auth detection.
+- Home page no longer nests “Add to cart” inside product links.
+- Footer links route to real pages instead of `#`.
+- Backend TypeScript build errors fixed (Express 5 params, JWT, optional Gemini key).
+- Added `/api/health` alias for frontend health checks.
+
+## Critical: current production status
+
+As of August 2026, `https://firefleeb-webshop-production.up.railway.app` returns **Application not found** (Railway service removed or suspended). The Vercel frontend may also be serving an older build. Until you redeploy the backend and update `NEXT_PUBLIC_API_URL`, reviewers will see broken login, cart, and search — even with the code fixes in this repository.
