@@ -9,6 +9,9 @@ import authMiddleware from './middlewares/auth.middleware.js';
 import productRoutes from './routes/product.route.js';
 import orderRoutes from './routes/order.route.js';
 import chatbotRoutes from './routes/chatbot.route.js';
+import copilotRoutes from './routes/copilot.route.js';
+import copilotRateLimit from './middlewares/copilot-rate-limit.middleware.js';
+import { optionalAuthMiddleware } from './middlewares/optional-auth.middleware.js';
 import webhookRoute from './routes/webhook.route.js';
 import userRoutes from './routes/user.route.js';
 import { errorHandler } from './middlewares/errorHandler.middleware.js';
@@ -88,6 +91,13 @@ app.use(`${BASE_PATH}/products`, ensureDatabaseConnection, productRoutes);
 app.use(`${BASE_PATH}/orders`, ensureDatabaseConnection, authMiddleware, orderRoutes);
 app.use(`${BASE_PATH}/users`, ensureDatabaseConnection, authMiddleware, userRoutes);
 app.use(`${BASE_PATH}/chat`,ensureDatabaseConnection, chatbotRoutes);
+app.use(
+  `${BASE_PATH}/copilot`,
+  ensureDatabaseConnection,
+  copilotRateLimit,
+  optionalAuthMiddleware,
+  copilotRoutes,
+);
 
 // Backward-compatible aliases for old frontend builds. New code uses plural REST resources.
 app.use(`${BASE_PATH}/order`, ensureDatabaseConnection, authMiddleware, orderRoutes);

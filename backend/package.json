@@ -22,6 +22,8 @@
   "packageManager": "pnpm@10.19.0",
   "dependencies": {
     "@google/genai": "^2.16.0",
+    "@llamaindex/google": "^0.4.1",
+    "@llamaindex/workflow": "^1.1.25",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.10.0",
     "cookie-parser": "^1.4.7",
@@ -32,6 +34,7 @@
     "helmet": "^8.2.0",
     "ioredis": "^5.11.0",
     "jsonwebtoken": "^9.0.3",
+    "llamaindex": "^0.12.1",
     "multer": "^2.1.1",
     "pg": "^8.21.0",
     "redis": "^5.12.1",
