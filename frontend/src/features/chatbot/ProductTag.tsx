@@ -25,6 +25,11 @@ export function ProductTag({ product }: ProductTagProps) {
         <p className="font-mono text-xs font-semibold text-[#8A6A1E]">
           {product.currency}{product.price.toFixed(2)}
         </p>
+        {typeof product.stock === "number" && (
+          <p className="text-[10px] text-[#8A8398]">
+            {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+          </p>
+        )}
       </div>
     </a>
   );

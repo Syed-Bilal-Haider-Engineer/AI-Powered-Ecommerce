@@ -7,6 +7,24 @@ export interface ProductSuggestion {
   currency: string;
   imageUrl: string;
   href: string;
+  stock?: number;
+}
+
+export type CartActionName = "add" | "update" | "remove" | "clear";
+export type CartActionStatus = "pending" | "approved" | "rejected";
+
+export interface PendingCartAction {
+  id: string;
+  action: CartActionName;
+  status: CartActionStatus;
+  summary: string;
+  productId: string | null;
+  name: string | null;
+  qty: number;
+  price: number | null;
+  currency: "€";
+  imageUrl: string | null;
+  stock: number | null;
 }
 
 export interface ChatMessage {
@@ -15,4 +33,5 @@ export interface ChatMessage {
   content: string;
   createdAt: number;
   products?: ProductSuggestion[];
+  pendingAction?: PendingCartAction | null;
 }

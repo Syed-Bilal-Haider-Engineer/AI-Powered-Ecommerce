@@ -1,5 +1,6 @@
 import { pool } from '../db/database.js';
 import bcrypt from 'bcrypt';
+import { COPILOT_SCHEMA_SQL } from '../copilot/copilot.schema.js';
 
 const runMigration = async () => {
   try {
@@ -146,6 +147,8 @@ const runMigration = async () => {
       ) AS seed(name, description, price, stock, image_url)
       WHERE NOT EXISTS (SELECT 1 FROM products LIMIT 1);
     `);
+
+    await pool.query(COPILOT_SCHEMA_SQL);
 
     console.log('Migration completed safely');
     process.exit(0);

@@ -5,10 +5,16 @@ import { MessageBubble } from "./MessageBubble";
 import { TypingIndicator } from "./TypingIndicator";
 import { useChatWidget } from "./useChatWidget";
 
-const QUICK_REPLIES = ["Track my order", "Recommend a gift", "Return policy"];
+const QUICK_REPLIES = [
+  "Recommend a gift under €100",
+  "Compare the lounge chair and the coffee table",
+  "What's in stock?",
+  "Track my order",
+];
 
 export function ChatWidget() {
-  const { isOpen, toggle, close, messages, isSending, sendMessage } = useChatWidget();
+  const { isOpen, toggle, close, messages, isSending, resolvingId, sendMessage, decideAction } =
+    useChatWidget();
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -26,13 +32,13 @@ export function ChatWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {isOpen && (
-        <div className="flex h-[560px] w-[380px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl bg-[#FAF7F2] shadow-2xl ring-1 ring-black/10">
+        <div className="flex h-[min(680px,calc(100vh-7rem))] w-[420px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl bg-[#FAF7F2] shadow-2xl ring-1 ring-black/10">
           <header className="flex items-center justify-between border-b border-black/5 bg-[#171321] px-5 py-4">
             <div>
               <p className="font-serif text-lg italic text-[#FAF7F2]" style={{ fontFamily: "'Fraunces', serif" }}>
                 Need a hand?
               </p>
-              <p className="text-xs text-[#8A8398]">Usually replies in a moment</p>
+              <p className="text-xs text-[#8A8398]">Product search, comparisons, and cart help</p>
             </div>
             <button
               type="button"
@@ -48,7 +54,12 @@ export function ChatWidget() {
 
           <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
             {messages.map((message) => (
-              <MessageBubble key={message.id} message={message} />
+              <MessageBubble
+                key={message.id}
+                message={message}
+                resolving={resolvingId === message.pendingAction?.id}
+                onDecide={decideAction}
+              />
             ))}
             {isSending && <TypingIndicator />}
           </div>
@@ -79,7 +90,7 @@ export function ChatWidget() {
                 }
               }}
               rows={1}
-              placeholder="Ask about a product, order, or return"
+              placeholder="Find a product, compare two, or update your cart"
               className="max-h-24 flex-1 resize-none rounded-lg bg-[#F1EDE4] px-3 py-2 text-sm text-[#221F2B] outline-none placeholder:text-[#8A8398] focus:ring-2 focus:ring-[#E8A33D]"
             />
             <button

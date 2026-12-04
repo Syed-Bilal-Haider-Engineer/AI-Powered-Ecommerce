@@ -28,8 +28,8 @@ export default function RootLayout({
         <Providers>
           <CartProvider>
             <LayoutWrapper>{children}</LayoutWrapper>
+            <ChatWidget />
           </CartProvider>
-          <ChatWidget/>
         </Providers>
         <div id="portal-root" />
         <ToastContainer
